@@ -208,8 +208,11 @@ VBlankWork subroutine
     sty COLUBK
     lda room
     cmp #ROOM_DUNGEON_SUN
+    beq .double
+    cmp #ROOM_DUNGEON_INSECT
     bne .noTemple
-    lda #5                  ; the sun room: the sun, and the tile and clock on the floor, are double width
+.double
+    lda #5                  ; the sun room: the sun, and the tile and clock on the floor, are double width (the insect room's lamps too)
     sta NUSIZ1
 .noTemple
     ENDIF
@@ -263,6 +266,16 @@ VBlankWork subroutine
 .wallsUp
     ENDIF
     lda VariantBase,x       ; the number of the list: its address is RoomRows + 20 * that
+    IF MAPSET == 2
+    ldy room
+    cpy #ROOM_DUNGEON_INSECT    ; the insect room: the roof's step (`stones`, 0-3) picks the map
+    bne .listOk
+    lda stones
+    and #3
+    clc
+    adc #INSECT_LIST
+.listOk
+    ENDIF
     sta rowPtr
     lda #0
     sta rowPtr+1

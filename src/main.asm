@@ -139,6 +139,7 @@ ID_STATUE_L = 17        ; a statue looking left, and the same one looking right
 ID_STATUE_R = 18
 ID_BOOKS    = 19
 ID_TILE     = 22        ; the temple: a solid bar (the sun room's lit tile)
+FACE_INSECT = 4         ; face bit 2: the insect room is solved (it is saved in bit 2 of the flags)
 ID_CLOCK    = 29        ; the dungeon's wall room (the temple's glyph for id 29; the forest has its stone slot there)
 
 FOREST_BANK = 4         ; the display again, with the second set of maps (tools/splice.py)

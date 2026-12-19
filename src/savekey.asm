@@ -245,6 +245,10 @@ SaveHeader subroutine
     asl
     ora gate
     sta SkBuf+6
+    lda face                ; (bit 2: the insect room is solved)
+    and #FACE_INSECT
+    ora SkBuf+6
+    sta SkBuf+6
     ldx #6
     lda #$A5
 .sum
@@ -364,6 +368,9 @@ NewResetRam subroutine      ; the RAM side of a new game (bank 0 then writes the
     sta gate
     sta prog
     sta seed
+    lda face
+    and #~FACE_INSECT
+    sta face
     sta stones
     sta nInv
     sta sel
@@ -409,6 +416,13 @@ LoadGame subroutine          ; RAM state from the key (room, position, flags, in
     lda SkBuf+6
     and #1
     sta gate
+    lda face
+    and #~FACE_INSECT
+    sta face
+    lda SkBuf+6
+    and #FACE_INSECT
+    ora face
+    sta face
     lda #>SK_INV
     ldx #<SK_INV
     ldy #MAX_INV

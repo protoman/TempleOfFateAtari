@@ -102,6 +102,11 @@ MainLoop subroutine
     ora talk
     bne .noTemple
     FAR 3, TempleStep
+    lda room                ; the insect room's step is in bank 2 (bank 3 is full)
+    cmp #ROOM_DUNGEON_INSECT
+    bne .notInsect
+    FAR 2, InsectRoom
+.notInsect
     lda room                ; the dungeon's combat rooms (A, B, C, D: every other room from A on): a snake
     sec
     sbc #ROOM_DUNGEON_A

@@ -1619,3 +1619,158 @@ TombX:
     .byte 16, 48, 100, 132
 TombBit:
     .byte 1, 2, 4, 8, 16, 32, 64, 128
+
+; ---- the insect room. A side view: he can only walk along the floor (his line is fixed) and the roof comes down in four steps
+; of 256 frames. Four lamps on the wall (slots 4-7, each a row lower than the one before), one of them the right switch
+; (`snakeY` is its slot; 0 = the room was just entered). Standing under a lamp and pressing fire is pressing the switch: a
+; wrong one goes dark and costs a heart, the roof reaching the end costs one and goes back up, the right one solves the room
+; for good (face bit 2, saved). `stones` is the roof, 0-3. The right lamp flickers for a moment now and then; with the beetle
+; in his bag it blinks for all to see.
+InsectRoom subroutine
+    lda #128                ; on the floor
+    sta py
+    sta opy
+    lda snakeY
+    bne .going
+    ldx #N_SLOTS            ; just come in: the lamps (in the top slots, where the things he dropped here are not)
+.make
+    lda #ID_TILE|$80
+    sta fid,x
+    lda LampX-4,x
+    sta fx,x
+    txa
+    clc
+    adc #12-4
+    sta fr,x
+    dex
+    cpx #N_SLOTS-4
+    bne .make
+    lda INTIM               ; which of them is the switch, and the roof at the top
+    eor frame
+    and #3
+    clc
+    adc #N_SLOTS-3
+    sta snakeY
+    lda #0
+    sta stones
+.going
+    lda face
+    and #FACE_INSECT
+    beq .play
+    jsr InsectLit           ; solved: the roof stays up and the lamps are lit
+    lda #0
+    sta stones
+    rts
+.play
+    lda frame
+    bne .still
+    inc stones
+    lda stones
+    cmp #4
+    bcc .still
+    lda #0                  ; the roof is down: a heart, and it goes up again
+    sta stones
+    jsr InsectHurt
+.still
+    ldx #N_SLOTS
+.lamps
+    lda fx,x
+    beq .nextLamp           ; (one that was pressed is gone)
+    cpx snakeY
+    bne .plain
+    ldy #3                  ; the right one: the beetle makes it blink, otherwise only a flicker
+.bag
+    lda inv,y
+    and #$0F
+    cmp #ID_BEETLE
+    beq .beetle
+    dey
+    bpl .bag
+    lda frame
+    and #63
+    cmp #3
+    bcc .on
+    bcs .plain
+.beetle
+    lda frame
+    and #16
+    beq .plain
+.on
+    lda #ID_TILE|$80|LIT
+    bne .set
+.plain
+    lda #ID_TILE|$80
+.set
+    sta fid,x
+.nextLamp
+    dex
+    cpx #N_SLOTS-4
+    bne .lamps
+    lda pressed
+    and #BTN_FIRE
+    beq .rts
+    ldx #N_SLOTS
+.try
+    lda fx,x                ; the lamp's middle less his, +10: within 10 pixels
+    beq .nx
+    clc
+    adc #BIAS+12
+    sec
+    sbc px
+    cmp #21
+    bcc .hit
+.nx
+    dex
+    cpx #N_SLOTS-4
+    bne .try
+.rts
+    rts
+.hit
+    lda #1
+    sta cancel              ; (this press is not the use of an item)
+    cpx snakeY
+    beq .right
+    lda #0
+    sta fx,x
+    jmp InsectHurt
+.right
+    lda face
+    ora #FACE_INSECT
+    sta face
+    jsr InsectLit
+    lda noKey
+    bne .noSave
+    lda #1
+    sta saveStep
+.noSave
+    lda #SFX_OK
+    jmp PlaySfx2
+
+InsectLit subroutine        ; all four lit (the one that was pressed too: it comes back)
+    ldx #N_SLOTS
+.lit
+    lda #ID_TILE|$80|LIT
+    sta fid,x
+    lda LampX-4,x
+    sta fx,x
+    dex
+    cpx #N_SLOTS-4
+    bne .lit
+    rts
+
+LampX:                      ; the lamps' x less BIAS, slots 4-7
+    .byte 30-BIAS, 62-BIAS, 94-BIAS, 126-BIAS
+
+InsectHurt subroutine       ; a heart, and a moment in which he cannot be hurt again
+    lda hp
+    cmp #$C0
+    bcs .rts
+    and #$C0
+    clc
+    adc #$40
+    ora #55
+    sta hp
+    lda #SFX_WRONG
+    jmp PlaySfx2
+.rts
+    rts

@@ -1262,3 +1262,4 @@ TileX:                      ; the lit tile's x less BIAS, and row, by room: A, B
     .byte 50-BIAS, 126-BIAS, 50-BIAS, 126-BIAS
 TileRow:                    ; (over the slab: sprites are in front of the playfield)
     .byte 14, 14, 16, 16
+

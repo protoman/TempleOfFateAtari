@@ -7,13 +7,13 @@ A, INS, B, WALL, C, SUN, D = 28, 29, 30, 31, 32, 33, 34
 key = village_key()
 NAMES = {DUN: "dungeon", A: "dungeon_a", INS: "dungeon_insect", B: "dungeon_b", WALL: "dungeon_wall", C: "dungeon_c", SUN: "dungeon_sun", D: "dungeon_d"}
 #         up,  down, left, right
-GRID = {DUN: (0, WALL, 0, A), A: (0, C, DUN, INS), INS: (0, SUN, A, B), B: (0, D, INS, 0),
-        WALL: (DUN, 0, 0, C), C: (A, 0, WALL, SUN), SUN: (INS, 0, C, D), D: (B, 0, SUN, 0)}
+GRID = {DUN: (0, WALL, 0, A), A: (0, C, DUN, INS), INS: (0, 0, A, B), B: (0, D, INS, 0),
+        WALL: (DUN, 0, 0, C), C: (A, 0, WALL, SUN), SUN: (0, 0, C, D), D: (B, 0, SUN, 0)}
 
 
-def at(n, inv=()):
+def at(n, inv=(), low=0):
     mem = bytearray(key)
-    mem[0x7E06] = n << 4
+    mem[0x7E06] = n << 4 | low
     for i, item in enumerate(inv):
         mem[0x7E08 + i] = item
         mem[0x7E10 + 4 * (item - 1):0x7E14 + 4 * (item - 1)] = bytes((item, 0xFE, 0, 0))
@@ -111,7 +111,7 @@ def frames_262(name, spots):
     check(f"{name}: 262 lines", set(lens) == {262}, dict(lens))
     low = next((i for i in range(a, 0x80) if e.ram[i] != 0xA7), 0x80)
     check(f"{name}: the stack never reached the variables", low > a, f"{low - a} bytes to spare")
-for room in (DUN, A, B, D, WALL, SUN):
+for room in (DUN, A, INS, B, D, WALL, SUN):
     arrive(at(7), room, 120, 40)
     frames_262(NAMES[room], [(20, 20), (120, 60), (120, 100), (20, 120)])
 

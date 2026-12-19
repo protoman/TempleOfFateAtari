@@ -46,6 +46,7 @@ def mapset(n):
     return 1 if n.startswith("forest") else 2 if n in ("dinner", "bell", "gallery", "ritual", "library", "hall") or n.startswith("dungeon") else 0
 def emit(f, which):
     variants, at, owner, marks, third = [], {}, {}, {}, {}
+    insect_at = None
     for n, r in rooms.items():
         if mapset(n) != which:
             at[n] = [0, 0]
@@ -56,6 +57,11 @@ def emit(f, which):
             owner[key] = len(variants)
             for st in ((0, 1, 2) if any("T" in x or "A" in x for x in r) else (0, 1) if gated else (0,)):
                 variants.append([pf(x.replace("b", "#").replace("p", "#"), st) for x in r])
+            if n == "dungeon_insect":
+                # the roof coming down: three more maps after it, its last row 4, 7, 10 (the room's step picks one)
+                for last in (4, 7, 10):
+                    variants.append([pf(("#" * 20 if k <= last else x).replace("b", "#").replace("p", "#"), 0) for k, x in enumerate(r)])
+                insect_at = owner[key]
         o = owner[key]
         at[n] = [o, o + gated]
         if any("T" in x or "A" in x for x in r):
@@ -75,8 +81,15 @@ def emit(f, which):
     n_real = owner[tuple(rooms["testroom"])] if test else len(variants)
     assert n_real + (2 if test else 0) == len(variants) or not test, "the test room must come last in its set"
     assert len(variants) < 64, f"map set {which}: the variant number is multiplied by 20 in one byte pair"
+    if insect_at is not None:
+        f.write(f"INSECT_LIST = {insect_at}          ; the insect room's maps, the roof 0-3 steps down\n")
     base = [x for n in rooms for x in at[n]]
-    f.write("VariantBase:                ; indexed by room * 2 + gate: the number of the list of 20 rows (see RoomRows)\n    .byte " + ",".join(str(b) for b in base) + "\n")
+    skip = 0
+    if which == 2:                        # the first rooms (the forest, the village) are not in this set: do not keep their zeros
+        skip = 2 * min(i for i, n in enumerate(rooms) if mapset(n) == 2)
+        assert not any(base[:skip])
+        base = base[skip:]
+    f.write(f"VariantBase = VariantData - {skip}   ; indexed by room * 2 + gate: the number of the list of 20 rows (see RoomRows)\nVariantData:\n    .byte " + ",".join(str(b) for b in base) + "\n")
     # The marker of entry k is read at line 5 of row k-1: the kernel has already moved on to the next row's entry.
     entries, index = [], {}
     def row_no(vi, k):
@@ -247,6 +260,31 @@ with open(out / "sprites.inc", "w") as f:
         for l in groups[key]:
             f.write(byte(l) + "\n")
         f.write("    ds 160, 0\n")
+    rat = (["..##....", ".####...", "#######.", ".#######", "..#####.", "..#..#..", ".#....#.", "........"],      # from the side, looking left
+           ["..##....", ".####...", "#######.", ".#######", "..#####.", "...##...", "..#..#..", "........"])
+    # In the padding that the next page leaves (the player's pictures end 160 empty lines after the last one): what is not
+    # read in the picture's lines with a page crossing to count -- the rats' and the sun's frames, the HUD's counter, and
+    # the colour tables.
+    f.write("    IF MAPSET == 2\n")
+    f.write("SprGfx:\n")                       # the rats' two frames and the sun room's sun, drawn by player 1 like the snake: 9 empty lines
+    for l in ["........"] * 9 + rat[0] + ["........"] * 14 + rat[1] + ["........"] * 14 + sun + ["........"] * 11:      # before a frame (the rows it is
+        f.write(byte(l.replace(".", "0").replace("#", "1")) + "\n")                                                    # drawn in reach 21 lines past its first)
+    f.write("    ENDIF\n")
+    # the forest's HUD counter: a stone and how many he carries, 0-5
+    digits = ["### #.# #.# #.# ###", ".#. ##. .#. .#. ###", "##. ..# .#. #.. ###", "##. ..# .#. ..# ##.", "#.# #.# ### ..# ..#", "### #.. ##. ..# ##."]
+    stone = ["....", ".##.", "####", "####", ".##.", "...."]
+    f.write("StoneCtr:\n")
+    for d in digits:
+        rows_ = d.split() + ["..."]
+        for y in range(6):
+            f.write(byte((stone[y] + "." + rows_[y]).replace(".", "0").replace("#", "1")) + "\n")
+        f.write("    .byte 0, 0\n")
+    f.write("    IF MAPSET == 2\n")
+    for h in range(8):                                   # the HUD's clock in the dungeon (hours 0-6, then the empty one), 5 lines each
+        for l in (hud_clock(h) if h < 7 else ["........"] * 5):
+            f.write(byte(l.replace(".", "0").replace("#", "1")) + "\n")
+    f.write("    ENDIF\n")
+    f.write('    include "dtables.inc"\n')
     # floor items, top line first. Block 0 is empty, and one extra empty block follows.
     f.write("    align 256\nItemGfx:\n    IF MAPSET == 2\n")
     # the temple's copy: the dishes of the dinner room, in ids it has no use for otherwise
@@ -259,8 +297,6 @@ with open(out / "sprites.inc", "w") as f:
     tl[176:184] = ["00000000"] * 2 + ["01111110"] * 6
     for h, gid in enumerate((23, 24, 25, 29, 26, 27, 28)):          # the sun room's clock on the floor, a picture a daylight hour: ids 23-28 and 29
         tl[8 * gid:8 * gid + 8] = ["00000000"] * 2 + [l.replace(".", "0").replace("#", "1") for l in clock6(h)]
-    rat = (["..##....", ".####...", "#######.", ".#######", "..#####.", "..#..#..", ".#....#.", "........"],      # from the side, looking left
-           ["..##....", ".####...", "#######.", ".#######", "..#####.", "...##...", "..#..#..", "........"])
     for l in tl:
         f.write(byte(l) + "\n")
     f.write("SnakeGfx:\n")                       # (its first 9 lines are empty: the extra empty block the table needs after its last glyph)
@@ -269,9 +305,6 @@ with open(out / "sprites.inc", "w") as f:
         sdata[23 * k + 9:23 * k + 23] = [r.replace(".", "0").replace("#", "1") for r in snake_frame(k)]
     for l in sdata[:9 + 7 * 23 + 8 - 9 + 9 - 9]:
         f.write(byte(l) + "\n")
-    f.write("SprGfx:\n")                       # the rats' two frames and the sun room's sun, drawn by player 1 like the snake: 9 empty lines
-    for l in ["........"] * 9 + rat[0] + ["........"] * 14 + rat[1] + ["........"] * 14 + sun + ["........"] * 11:      # before a frame (the rows it is
-        f.write(byte(l.replace(".", "0").replace("#", "1")) + "\n")                                                    # drawn in reach 21 lines past its first)
     f.write("    ENDIF\n    IF MAPSET == 0\n")
     f.write("    ds 8, 0\n")
     for n in glyph_ids:
@@ -299,22 +332,7 @@ with open(out / "sprites.inc", "w") as f:
     for l in data:
         f.write(byte(l) + "\n")
     f.write("    ENDIF\n")
-    # the forest's HUD counter: a stone and how many he carries, 0-5
-    digits = ["### #.# #.# #.# ###", ".#. ##. .#. .#. ###", "##. ..# .#. #.. ###", "##. ..# .#. ..# ##.", "#.# #.# ### ..# ..#", "### #.. ##. ..# ##."]
-    stone = ["....", ".##.", "####", "####", ".##.", "...."]
-    f.write("StoneCtr:\n")
-    for d in digits:
-        rows_ = d.split() + ["..."]
-        for y in range(6):
-            f.write(byte((stone[y] + "." + rows_[y]).replace(".", "0").replace("#", "1")) + "\n")
-        f.write("    .byte 0, 0\n")
-    f.write("    IF MAPSET == 2\n")
-    for h in range(8):                                   # the HUD's clock in the dungeon (hours 0-6, then the empty one), 5 lines each
-        for l in (hud_clock(h) if h < 7 else ["........"] * 5):
-            f.write(byte(l.replace(".", "0").replace("#", "1")) + "\n")
-    f.write("    ENDIF\n")
     # HUD icons, bottom line first (the 48 pixel loop counts down)
-    f.write('    include "dtables.inc"\n')              # (the colour tables: in the gap before the icons\' page)
     f.write("    align 256\nIcons:\n")
     f.write("    ds 8, 0\n")
     for n in items:

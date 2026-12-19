@@ -193,6 +193,7 @@ farVec      = nIptr     ; dead outside the picture and the vblank
     STUB 1
     BANK 2                  ; the inventory and the weapons. Called with FAR.
     include "items.asm"
+    include "dungeon.asm"
     echo "bank 2 ends at", .
     IF . > $FFE0
         ERR "bank 2 is full"

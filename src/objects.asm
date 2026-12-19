@@ -99,10 +99,14 @@ CopyDefault subroutine      ; the new-game entry of item `iter` (1..) -> SkBuf[0
     bne .copy
     rts
 
-LoadStatic subroutine       ; the fixed objects of room `room` into free floor slots
+LoadStatic subroutine       ; the fixed objects of room `room` into free floor slots (the table is read through
+    lda #<StaticObjs        ; (tmp): its 4 byte entries may be more than the 64 that one index register reaches)
+    sta tmp
+    lda #>StaticObjs
+    sta tmp2
     ldy #0
 .next
-    lda StaticObjs,y
+    lda (tmp),y
     cmp #$FF
     beq .rts
     cmp room
@@ -128,18 +132,26 @@ LoadStatic subroutine       ; the fixed objects of room `room` into free floor s
     bcc .look
     bcs .skip               ; all slots taken
 .free
-    lda StaticObjs+1,y
+    iny
+    lda (tmp),y
     ora #$80                ; loaded unarmed: you may be standing on it (a save was just loaded)
     sta fid,x
-    lda StaticObjs+2,y
+    iny
+    lda (tmp),y
     sta fx,x
-    lda StaticObjs+3,y
+    iny
+    lda (tmp),y
     sta fr,x
+    dey
+    dey
+    dey
 .skip
     iny
     iny
     iny
     iny
+    bne .next
+    inc tmp2                ; (the second page of the table)
     jmp .next
 .rts
     rts

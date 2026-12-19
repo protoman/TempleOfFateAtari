@@ -102,11 +102,21 @@ MainLoop subroutine
     ora talk
     bne .noTemple
     FAR 3, TempleStep
-    lda room                ; the insect room's step is in bank 2 (bank 3 is full)
+    lda room                ; the dungeon's rooms with a puzzle: their steps are in bank 2 (bank 3 was full)
     cmp #ROOM_DUNGEON_INSECT
     bne .notInsect
     FAR 2, InsectRoom
 .notInsect
+    lda room
+    cmp #ROOM_DUNGEON_WALL
+    bne .notWall
+    FAR 2, WallRoom
+.notWall
+    lda room
+    cmp #ROOM_DUNGEON_SUN
+    bne .notSun
+    FAR 2, SunRoom
+.notSun
     lda room                ; the dungeon's combat rooms (A, B, C, D: every other room from A on): a snake
     sec
     sbc #ROOM_DUNGEON_A
@@ -1101,7 +1111,7 @@ SnakeStep subroutine
     jsr .fresh
     jsr IsRat
     bcc .snakeIn
-    FAR 3, RatSpot          ; (a rat is in the room when he comes in)
+    FAR 2, RatSpot          ; (a rat is in the room when he comes in)
     jmp .have
 .snakeIn
     lda room                ; ... and a snake is on its way down: from the top, but not over the door he comes in by
@@ -1116,7 +1126,7 @@ SnakeStep subroutine
 .have
     jsr IsRat
     bcc .crawl
-    FAR 3, RatStep          ; rooms B and D: a rat, which follows him (bank 3)
+    FAR 2, RatStep          ; rooms B and D: a rat, which follows him (bank 3)
     jmp .body
 .crawl
     lda frame               ; a line on 21 of every 32 frames: 5 of every 8, and one more

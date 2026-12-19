@@ -240,18 +240,24 @@ Hidden Items in the Zone
     he took is in the HUD of the dungeon rooms, static: the hour the way on will be shown. Coming into the sun room picks a
     new target hour. In that hour a yellow bar lights on a slab of the floor for four seconds, with a sound: the combat room
     A, B, C or D (hour mod 4) with the way on.
-    Not yet: the insect room, the exit to the mine cart in the lit combat room, the mine cart.
+    The insect room is built: a side view, only along the floor (his line is fixed), the doors at floor level. The roof comes
+    down in four steps of about four seconds, and when it is down it costs a heart and goes back up. Four lamps on the wall,
+    each a row lower than the last; standing under one and pressing fire presses it. A wrong one goes dark and costs a heart,
+    the right one (picked at random each time he comes in) solves the room for good (saved in the SaveKey; a password-only game
+    forgets it). The right lamp flickers for a moment now and then; with the green beetle in his bag it blinks. The top door of
+    the sun room and the bottom door of the insect room are shut (he can't move up or down in a side view).
+    Not yet: the exit to the mine cart in the lit combat room (it is there only once the insect room is solved), the mine cart.
 
     Rooms:
         # Combat rooms (4)
             # several blocks (playfield, mirrored) to go through, while the enemies appear
             # one of them has the exit to the mine cart, which one is told by the sun room (only these four are ever picked)
 
-        # Insect puzzle
-            # side view
-            # the roof comes down, giving you limited time
-            # find the correct switch. Two mistakes and it is game over
-                # the green beetle (from the dinner room) makes the correct one blink
+        # Insect puzzle (required: the way on in the lit combat room only shows once it is solved)
+            # side view: he only moves along the floor
+            # the roof comes down, giving you limited time (it costs a heart when it reaches the end, and goes back up)
+            # find the correct switch among four lamps. A mistake costs a heart (three hearts, as everywhere), and that lamp goes dark
+                # the green beetle (from the dinner room) makes the correct one blink; without it it only flickers now and then
 
         # Wall room
             # needs the whip (bought in the village store, so you may have to go back and buy it)

@@ -89,3 +89,34 @@ right = v("snakeY"); lit = 0
 for _ in range(128):
     e.frame(); lit += (v("fid", right) & 0x40) != 0
 check("without it, only a flicker", 0 < lit < 10, lit)
+
+# ---- the way on: a ladder in the combat room the sun room named (the hour mod 4: A, B, C, D), once the insect room is solved
+def ladder():
+    return [(v("fid", x), v("fx", x), v("fr", x)) for x in (1, 2, 3, 4) if v("fid", x) & 0x1F == 16]
+for hour in range(7):
+    for room, name in ((A, "A"), (B, "B"), (C, "C"), (D, "D")):
+        arrive(at(8 + hour, low=4), room, 40, 72); e.run(4)
+        want = (hour % 4) == (room - A) // 2
+        got = ladder()
+        check(f"hour {hour}, room {name}: {'the ladder is there' if want else 'no ladder'}", bool(got) == want and (not want or got[0][1:] == (76, 17)), got)
+arrive(at(8 + 1), B, 40, 72); e.run(4)
+check("... not before the insect room is solved", not ladder(), ladder())
+arrive(at(7, low=4), B, 40, 72); e.run(4)
+check("... nor before he has the clock", not ladder(), ladder())
+arrive(at(8 + 1, low=4), B, 40, 72); e.run(4)
+x = [s for s in (1, 2, 3, 4) if v("fid", s) & 0x1F == 16][0]
+place(100, 126); e.run(3)
+bank = e.bank
+for _ in range(10):
+    if e.bank == 5: break
+    e.frame()
+check("touching it: a message (the mine cart is not built yet)", e.bank == 5, e.bank)
+e.run(60); e.run(3, "fire"); e.run(20)
+check("... and he is still in the room, with the ladder", v("room") == B and bool(ladder()), (v("room"), ladder()))
+e.run(30)
+check("... standing on it does not say it again", e.bank != 5, e.bank)
+place(100, 60); e.run(10); place(100, 126)
+for _ in range(10):
+    if e.bank == 5: break
+    e.frame()
+check("... walking off and on again does", e.bank == 5, e.bank)

@@ -128,6 +128,7 @@ MainLoop subroutine
     ora talk
     bne .noTemple
     jsr SnakeStep
+    FAR 2, ExitStep         ; (the way on, in the room the sun room named, once the insect room is solved)
 .noTemple
     jsr HudPrep             ; after the steps above: they may take iter and dropR, and give or take an item
     lda #<Display           ; vblank setup and the whole picture, from the bank with this room's maps
@@ -1490,6 +1491,14 @@ NpcTalk subroutine          ; `talk` = the id of what was touched, and its slot 
     FAR DIALOG_BANK, DialogShow
     jmp .noCoin
 .notRitual
+    lda room
+    cmp #ROOM_DUNGEON_A
+    bcc .notDungeon
+    lda #DLG_MINE_CART      ; the dungeon: the ladder in the room the sun room named. The mine cart is yet to come
+    sta msg
+    FAR DIALOG_BANK, DialogShow
+    jmp .noCoin
+.notDungeon
     lda room
     cmp #ROOM_FOREST5
     bne .notForest

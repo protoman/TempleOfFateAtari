@@ -521,3 +521,62 @@ TileX:                      ; the lit tile's x less BIAS, and row, by room: A, B
 TileRow:                    ; (over the slab: sprites are in front of the playfield)
     .byte 14, 14, 16, 16
 
+; ---- the way on. In the combat room that the sun room pointed at (the hour he has, mod 4: A, B, C, D), once the insect room
+; is solved, a ladder lies at the bottom of the room. Touching it will be the mine cart (not built yet: a message for now,
+; NpcTalk). It is put in the lowest free slot of 1-4, the others being the snake's.
+ExitStep subroutine
+    lda face
+    and #FACE_INSECT
+    beq .rts
+    lda prog
+    sec
+    sbc #PR_CLOCK
+    bcc .rts
+    and #3
+    sta tmp
+    lda room
+    sec
+    sbc #ROOM_DUNGEON_A
+    lsr
+    cmp tmp
+    bne .rts
+    ldx #4
+.find
+    lda fid,x
+    and #$1F
+    cmp #ID_LADDER
+    beq .have
+    dex
+    bne .find
+    ldx #1                  ; not there yet: make it, in a free slot
+.free
+    lda fid,x
+    beq .make
+    inx
+    cpx #5
+    bcc .free
+.rts
+    rts
+.make
+    lda #ID_LADDER|$80      ; (armed once he steps off it)
+    sta fid,x
+    lda #100-BIAS           ; (not over the door in the bottom wall: he would walk on through it)
+    sta fx,x
+    lda #17
+    sta fr,x
+    rts
+.have
+    jsr TouchingD
+    bcc .away
+    lda fid,x
+    bmi .rts                ; (still on it: it already said)
+    ora #$80
+    sta fid,x
+    stx talk                ; NpcTalk, at the frame boundary
+    rts
+.away
+    lda fid,x
+    and #$7F
+    sta fid,x
+    rts
+

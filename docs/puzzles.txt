@@ -275,10 +275,12 @@ Hidden Items in the Zone
 
 - Mine cart escape:
     # like River Raid, seen from the other side: the cart is at the bottom and the track scrolls down
-    # you shoot the enemies riding carts
+    # you shoot the enemies riding carts (they do not shoot back)
     # playfield terrain (mirrored) to dodge, including branches (mirrored too)
-    # can't collide against walls
+    # hitting a wall loses all 3 hearts: the mini-game starts again. An enemy touching the cart costs one heart
+    # win by surviving a timer (a bar in the status area, as in the river)
     # once you are on it there is no going back
+    # built in steps: the track, the cart, the timer and the walls; then the shot; then the enemy carts; then the ending
 
 - Crossing:
     # cut the rope in time

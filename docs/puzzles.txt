@@ -283,6 +283,7 @@ Hidden Items in the Zone
     # hitting a wall loses all 3 hearts: the mini-game starts again. An enemy touching the cart costs one heart
     # win by surviving a timer (90 seconds, a bar in the status area, as in the river), then "YOU ESCAPED! / THE END"
     # once you are on it there is no going back: the ladder saves first, so loading a save starts the mini-game again
+    # the joystick up makes the track 20% faster, down 20% slower: more control to dodge (a chunk-chunk, the gaps of the rail, while it is held)
     # sounds: a blip for the shot, a noise burst for a crash (a wall or an enemy)
     # brown walls on a dark floor; the cart cream, the crab red, the bat green
     # still to do: nicer art

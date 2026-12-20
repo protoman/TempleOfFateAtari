@@ -69,7 +69,7 @@ def read_sprites():
 
 SPRITES = read_sprites()
 COLOR = dict(player="#C98B52", stand="#C98B52", player2="#C98B52", snake="#3E9B45", rat="#8B7B6A", cart="#9A6A38", crab="#D23A2A",
-             bat="#4CAF3C", sun="#F2C21A", boat="#B07040", fish="#4A90C8", key="#4CAF3C", whip="#B07840", torch="#9AA0A8",
+             bat="#4CAF3C", sun="#F2C21A", boat="#B07040", fish="#E8703A", key="#4CAF3C", whip="#B07840", torch="#9AA0A8",
              revolver="#7C8088", coin="#F2C21A", flute="#D8C090", shovel="#9A8060", compass="#D4A62A", clock="#E8E0C8",
              idol="#C9A050", bell="#E8B830", ghost="#9FB0D0", guard="#C03030", ghost_top="#DDE4F0", priest_top="#8A4A9A", mayor_top="#4A7AB0", statue_top="#A09890",
              guard_top="#C03030", bartender_top="#C07A4A", stump="#8A5A30", bush="#3E9B45", rock="#8A8A8A", ladder="#B07840", books="#A05A30")
@@ -90,6 +90,8 @@ class Sprite(Flowable):
         super().__init__(); self.name, self.scale = name, scale
         rows = [r for r in SPRITES[name] if set(r) != {"."}]
         self.w, self.h = w or 8 * scale, h or len(rows) * scale
+        if h and len(rows) * self.scale > h - 4:          # taller than its cell: shrink to fit, never spill over the row above
+            self.scale = (h - 4) / len(rows)
     def wrap(self, aw, ah): return self.w, self.h
     def draw(self): draw_sprite(self.canv, self.name, (self.w - 8 * self.scale) / 2, 0, self.scale)
 

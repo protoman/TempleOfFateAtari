@@ -511,7 +511,8 @@ Ritual subroutine
     sta fr,x
     iny
     cpy #12
-    bne .rung
+    beq .rts
+    jmp .rung               ; (no BNE: a branch over a page edge in the last page reads a bank hotspot, tools/branchcheck.py)
 .rts
     rts
 .ready

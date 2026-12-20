@@ -6,7 +6,7 @@ from common import check, continue_in, village_key
 DIN, RIT, DUN = 20, 24, 25
 A, INS, B, WALL, C, SUN, D = 28, 29, 30, 31, 32, 33, 34
 MINE = 35
-ENEMY, CART = 0x44, 0x2C
+ENEMY, LURKER, CART = 0x44, 0xCA, 0x2C
 key = village_key()
 
 
@@ -44,7 +44,9 @@ def ink(color, y0=17):
 
 
 def clear():
-    for k in range(23): poke("mE", 0, k)
+    for k in range(23):
+        poke("mE", 0, k)
+        poke("mT", v("mT", k) & 0x1F, k)        # (and no row is a lurker's)
 
 
 # ---- the data: every row of a chunk can be driven through from the one before it, and the enemies ride where it is open
@@ -163,7 +165,7 @@ check("... one going left is drawn where its x says, the bit is not part of it",
 def lurker(row, x, cart):
     start(); clear(); poke("mx", cart)
     for k in range(23): poke("mT", 4, k)
-    poke("mT", 4 | 128, row); poke("mE", x - OFF, row)
+    poke("mT", 4 | 0xC0, row); poke("mE", x - OFF, row)
 def foe():
     f = [(k, v("mE", k) & 0x80, (v("mE", k) & 0x7F) + OFF, v("mT", k) >> 7) for k in range(23) if v("mE", k)]
     return f[0] if len(f) == 1 else f
@@ -238,10 +240,10 @@ check("a wall loses all three hearts", v("mlife") == 0 and v("mpause") > 0, (v("
 e.run(100)
 check("... and starts it again", v("mlife") == 3 and v("mx") == 76 and v("msec") == 0, (v("mlife"), v("mx"), v("msec")))
 
-# ---- steering: a pixel and a half a frame, and the edges
+# ---- steering: a pixel and a bit a frame (30% less than a pixel and a half), and the edges
 start(); clear(); poke("mx", 76)
 for _ in range(10): e.frame("left"); poke("mpause", 0); poke("mlife", 3)
-check("left: about 15 pixels in 10 frames", 60 <= v("mx") <= 62, v("mx"))
+check("left: about 10 pixels in 10 frames", 65 <= v("mx") <= 67, v("mx"))
 for _ in range(10): e.frame("right"); poke("mpause", 0); poke("mlife", 3)
 check("right: back", 75 <= v("mx") <= 77, v("mx"))
 
@@ -253,9 +255,65 @@ check("90 seconds won it: a pause with all of it frozen", v("mwon") == 1 and v("
 for _ in range(200):
     e.frame()
     if e.bank == 5: break
-check("... then the message that he escaped", e.bank == 5, e.bank)
+check("... then the message: the bridge is next", e.bank == 5, e.bank)
+for _ in range(60): e.frame()
+for _ in range(10):
+    e.frame("fire"); e.frame()
+    if v("room") == 36: break
+for _ in range(600):
+    e.frame()
+    if e.bank == 6: break
+check("... which takes you to the bridge, saved there, and it runs", v("room") == 36 and e.key.mem[0x7E03] == 36 and e.bank == 6, (v("room"), e.key.mem[0x7E03], e.bank))
 
 # ---- RESET leaves it
 start(); e.run(70)
 for _ in range(5): e.frame("reset")
 check("RESET leaves the mini-game for the title", v("room") != MINE or e.bank != 3, (v("room"), e.bank))
+
+# ---- the two kinds of enemy look different: the zig-zagger red (the crab), the one that waits green (the bat), until it wakes
+start(); clear()
+for k in range(23): poke("mT", 0, k)
+poke("mT", 0xC0, 8); poke("mE", 100 - OFF, 8); poke("ms", 3); immortal(1)
+poke("mT", 0xC0, 8); poke("mE", 100 - OFF, 8); poke("ms", 3); e.run(1)
+bat, crab = ink(LURKER), ink(ENEMY)
+check("the one that waits is a bat, green", len(bat) >= 6 and not crab, (sorted(bat)[:3], sorted(crab)[:3]))
+xs = sorted({lo for y, (lo, hi) in bat.items()} | {hi for y, (lo, hi) in bat.items()})
+check("... and eight pixels wide, from its x", xs[0] == 100 and xs[-1] == 107, xs)
+start(); clear()
+for k in range(23): poke("mT", 0, k)
+poke("mE", 100 - OFF, 8); poke("ms", 3); immortal(1)
+poke("mE", 100 - OFF, 8); poke("ms", 3); e.run(1)
+bat, crab = ink(LURKER), ink(ENEMY)
+check("the zig-zagger is a crab, red", len(crab) >= 6 and not bat, (sorted(bat)[:3], sorted(crab)[:3]))
+# ... and once it wakes it goes on being a bat
+start(); clear()
+for k in range(23): poke("mT", 0, k)
+poke("mT", 0xC0 | 4, 10); poke("mE", 70 - OFF, 10); poke("mx", 90); poke("ms", 0)
+for _ in range(20):
+    e.frame(); poke("mpause", 0); poke("mlife", 3)
+    for k in range(23):
+        if not v("mE", k) and v("mT", k) == 0: poke("mT", 4, k)
+f = [(k, v("mE", k) & 0x80, (v("mE", k) & 0x7F) + OFF, v("mT", k) >> 7) for k in range(23) if v("mE", k)]
+f = f[0] if len(f) == 1 else f
+bat, crab = ink(LURKER), ink(ENEMY)
+check("... and once it wakes and zig-zags it is still a bat", f[3] == 0 and len(bat) >= 6 and not crab, (f, len(bat), len(crab)))
+
+# ---- the joystick: up is 20% faster, down 20% slower, and a chunk-chunk while it is held
+def lines_held(n, stick):
+    t = 0; seen = []
+    for _ in range(n):
+        a = v("ms"); e.frame(*([stick] if stick else [])); poke("mpause", 0); poke("mlife", 3)
+        t += (v("ms") - a) % 8
+        for k in range(23): poke("mT", 0, k)
+        if v("sfxT") == 4 and e.audio.get(0x15) == 6: seen.append(v("mrail") & 15)       # (a thump has just begun)
+    return t, seen
+for msec, (nor, up, dn) in ((0, (100, 120, 80)), (88, (160, 192, 128))):
+    out = []
+    for stick in (None, "up", "down"):
+        start(); clear(); poke("msec", msec); poke("mfc", 0)
+        out.append(lines_held(100, stick))
+    check(f"at second {msec}: 100 frames go {nor} lines, up {up}, down {dn}", abs(out[0][0] - nor) <= 3 and abs(out[1][0] - up) <= 3 and abs(out[2][0] - dn) <= 3, [o[0] for o in out])
+    if msec == 0:
+        check("... and the chunk-chunk is only with the joystick up or down", not out[0][1] and out[1][1] and out[2][1], [len(o[1]) for o in out])
+        seen = sorted(set(out[1][1]))
+        check("... two thumps in 16 frames, 5 apart", seen == [0, 5], seen)

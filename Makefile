@@ -29,6 +29,7 @@ run: $(ROM)
 
 test: $(ROM) $(PLANE)
 	$(PY) tools/crossbank.py
+	$(PY) tools/branchcheck.py
 	$(PY) tools/test.py
 
 clean:

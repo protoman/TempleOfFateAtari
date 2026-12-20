@@ -16,11 +16,13 @@
 RESMP0      = $28           ; (the missile is not tied to the player)
 RESMP1      = $29
 MC_SECONDS  = 90
-MC_STEER    = 128           ; the cart moves 1 pixel a frame plus this many 256ths: 1.5
+MC_STEER    = 13            ; the cart moves 1 pixel a frame plus this many 256ths: 1.05 (it was 1.5: 30% less)
 MC_MAXX     = 152
 CART_T      = 150           ; the cart's top line in the track, and its height
 CART_H      = 12
 SHOT_H      = 6
+COL_FOE     = $44           ; the enemies, the zig-zagger and the one that waits
+COL_LURK    = $CA
 EXADJ       = 24            ; mE and the lanes hold an enemy's x minus this (what the divide loop of its line 1 wants: never 0)
 LURK_ROW    = 9             ; a lurker starts to zig-zag when its row gets this far down
 
@@ -39,6 +41,7 @@ mwon        = row
 mcp         = row8          ; where the chunk being laid is
 mfire       = shd           ; the button was down last frame
 macs        = fr0+4         ; the fraction of the track's speed
+mrail       = fr0+5         ; the joystick up or down is held: frames, for the chunk-chunk of the rail gaps
 mshot       = shy           ; the shot's top line + 1, 200 = no shot
 mshx        = shx
 
@@ -52,6 +55,7 @@ nid         = icon+3        ; the next row's id and enemy (x - EXADJ, 0 = none)
 nex         = icon+4
 pk          = icon+5        ; the row being made ready, and its distance from the top of the screen (8 * row + ms)
 mq          = icon+6
+ncl         = icon+7        ; the next row's enemy colour
 mPF0        = iter          ; the first row's playfield and entry, worked out in the vblank
 mPF1        = dropR
 mPF2        = msg
@@ -156,8 +160,10 @@ MtNewRow subroutine         ; row 0 gets the next row of the chunk being laid
     sta mE
     txa
     bpl .rts
-    and #$40                ; a lurker: its row says so
+    and #$40                ; a bat: its row says so, with bit 6 for good (it stays a bat) and bit 7 while it waits
+    sta tmp2
     asl
+    ora tmp2
     ora mT
     sta mT
     txa
@@ -299,14 +305,14 @@ MtCopy subroutine           ; the next row's pointers are the ones to draw
 
 MtPrep subroutine
     jsr MtPrepE
+    jsr MtPrepK
     jsr MtPrepC
     jmp MtPrepM
 
-MtPrepE subroutine          ; the row pk: its playfield id, and its enemy
+MtPrepE subroutine          ; the row pk: its playfield id, and its enemy (this runs in the picture: only A and X, Y is the line)
     ldx pk
     lda mT,x
-    and #$1F                ; (bit 7: a lurker's row)
-    sta nid
+    sta nid                 ; (bits 7 and 6: a bat's row, taken off by MtPrepK, a few lines on)
     lda mE,x
     beq .none
     and #$7F
@@ -318,6 +324,25 @@ MtPrepE subroutine          ; the row pk: its playfield id, and its enemy
     sta nex
     lda #<MtZero
     sta nE
+    rts
+
+MtPrepK subroutine          ; the kind of enemy: the zig-zagger is a red crab, the one that waits (and goes on, once it moves) a green bat
+    lda nid
+    cmp #$40
+    bcs .lurk
+    lda #COL_FOE
+    sta ncl
+    rts
+.lurk
+    and #$1F
+    sta nid
+    lda #COL_LURK
+    sta ncl
+    lda nex
+    beq .rts
+    lda #<MtLurk
+    sta nE
+.rts
     rts
 
 MtPrepC subroutine          ; the cart's pattern, read from where its top line is to this row's
@@ -360,9 +385,9 @@ MtPicture subroutine
     lsr
     tay
     jsr RvStatus
-    lda #$02
+    lda #$F2                ; brown walls, a dark floor
     sta COLUPF
-    lda #$F2
+    lda #$02
     sta COLUBK
     lda mPF0                ; the playfield of the first row
     sta PF0
@@ -449,6 +474,8 @@ MtDiv
     sta RESP1
     sta WSYNC               ; line 2
     sta HMOVE
+    lda ncl
+    sta COLUP1
     iny
     lda (cptr),y
     sta GRP0
@@ -463,7 +490,7 @@ MtDiv
 MtL3 MTLINEC MtPrepE
 MtL4 MTLINEC MtPrepC
 MtL5 MTLINEC MtPrepM
-MtL6 MTLINE
+MtL6 MTLINEC MtPrepK
 MtL7                          ; the last line: the next row's pointers, and on to it
     sta WSYNC
     sta GRP0
@@ -651,12 +678,45 @@ MtLogic subroutine
     lsr
     lsr
     tax
+    lda #1                  ; lines a frame, and (in 256ths) the rest
+    sta tmp
+    lda SWCHA               ; up: 20% faster, down: 20% slower
+    and #$30
+    cmp #$30
+    beq .rolling
+    sta tmp2
+    inc mrail               ; the gaps in the rail: chunk-chunk, a pair every 16 frames
+    lda mrail
+    and #15
+    beq .chunk
+    cmp #5
+    bne .nochunk
+.chunk
+    lda #2
+    jsr MtSfx
+.nochunk
+    lda tmp2
+    and #$10
+    beq .faster
+    cpx #5                  ; (the slow ones start under a line a frame)
+    lda #0
+    rol
+    sta tmp
+    lda MtSlow,x
+    jmp .speed
+.faster
+    lda MtFast,x
+    jmp .speed
+.rolling
+    lda #15                 ; (the next pair starts at once)
+    sta mrail
     lda MtSpeed,x
+.speed
     clc
     adc macs
     sta macs
     lda ms
-    adc #1
+    adc tmp
     sta ms
     cmp #8
     bcc .time
@@ -746,7 +806,7 @@ MtFoes subroutine           ; the enemies keep to the open part of their row (th
 .lurk
     cpx #LURK_ROW
     bcc .next               ; (not near enough yet)
-    lda mT,x                ; near: it is a zig-zagger from now on
+    lda mT,x                ; near: it zig-zags from now on (still a bat: bit 6 stays)
     and #$7F
     sta mT,x
     lda mx                  ; and starts toward the side the cart is on (bit 7: left)
@@ -772,7 +832,7 @@ MtFoes subroutine           ; the enemies keep to the open part of their row (th
 ; that fits before one (the routines after it are not in the way of its alignment)
     include "../gen/mine.inc"
 
-MtSfx subroutine            ; A = 0 the shot, 1 a crash (a wall, or an enemy)
+MtSfx subroutine            ; A = 0 the shot, 1 a crash (a wall, or an enemy), 2 a gap in the rail
     tay
     lda MtSfxC,y
     sta AUDC0
@@ -784,11 +844,13 @@ MtSfx subroutine            ; A = 0 the shot, 1 a crash (a wall, or an enemy)
     sta AUDV0
     rts
 
-MtSfxC:     .byte 4, 8
-MtSfxF:     .byte 6, 18
-MtSfxT:     .byte 5, 24
-MtSfxV:     .byte 6, 12
+MtSfxC:     .byte 4, 8, 6           ; the shot, a crash, a gap in the rail
+MtSfxF:     .byte 6, 18, 20
+MtSfxT:     .byte 5, 24, 4
+MtSfxV:     .byte 6, 12, 12
 MtSpeed:    .byte 0, 14, 28, 42, 56, 70, 84, 98, 112, 126, 140, 154     ; the track's speed above a line a frame, in 256ths, by every 8 seconds
+MtFast:     .byte 51, 68, 85, 102, 118, 135, 152, 169, 186, 202, 219, 236      ; and with the joystick up: 20% more
+MtSlow:     .byte 205, 216, 227, 238, 250, 5, 16, 27, 38, 50, 61, 72      ; and down: 20% less (under a line a frame for the first five)
 
 MtCartHit subroutine        ; C=1: an enemy is at the cart: it is gone
     lda #CART_T+8

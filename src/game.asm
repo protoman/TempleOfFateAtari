@@ -65,7 +65,13 @@ MainLoop subroutine
     cmp #ROOM_RIVER
     beq .river
     cmp #ROOM_MINE
+    beq .mine
+    cmp #ROOM_BRIDGE
     bne .frame
+    lda saveStep
+    bne .frame
+    jmp BridgeRoom
+.mine
     lda saveStep
     bne .frame
     jmp MineRoom
@@ -242,6 +248,67 @@ MineRoom subroutine         ; the mine cart: the same, and winning it is the end
     bcc .won
     jmp ColdStart
 .won
+    lda #DLG_BRIDGE         ; the bridge: saved first, so a game over starts it again
+    sta msg
+    FAR DIALOG_BANK, DialogShow
+    lda #ROOM_BRIDGE
+    sta room
+    lda #1
+    sta saveStep
+    jsr EnterAt             ; (it ends with an RTS: this was a jump from the main loop)
+    jmp MainLoop
+
+BridgeRoom subroutine       ; the bridge: the picture is bank 6's, the game bank 5's. Won is the end
+    lda #0                  ; (the sound of the dialog or the mine cart stops)
+    sta sfxT
+    sta AUDV0
+    sta AUDV1
+    FAR DIALOG_BANK, BrInit
+.frame
+    FAR 6, BrFrame
+    FAR DIALOG_BANK, BrLogic
+    bcs .leave
+.over
+    lda INTIM
+    bne .over
+    sta WSYNC
+    jmp .frame
+.leave
+    lda #0
+    sta AUDV0
+    sta AUDV1
+    lda bres
+    beq .won
+    jmp ColdStart
+.won
+    FAR 4, EnInit           ; the ending: the temple far away crumbles
+.ending
+    FAR 4, EnFrame
+    lda esun
+    cmp #EN_SUNEND
+    bcs .hold               ; the sun is up
+    FAR DIALOG_BANK, EnLogic
+.endOver
+    lda INTIM
+    bne .endOver
+    sta WSYNC
+    jmp .ending
+.hold                       ; it stays until fire: let go of it first (he has been mashing it), press, and let go again
+    lda INPT4
+    bmi .up
+    lda ehi
+    beq .endOver
+    lda #2
+    sta ehi
+    bne .endOver
+.up
+    lda ehi
+    cmp #2
+    beq .theEnd
+    lda #1
+    sta ehi
+    bne .endOver
+.theEnd
     lda #DLG_ESCAPE
     sta msg
     FAR DIALOG_BANK, DialogShow

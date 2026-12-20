@@ -13,6 +13,7 @@
     include "../gen/room.inc"
     include "ram.inc"
     include "macros.inc"
+    include "bridge.inc"
 
 ; ---- buttons, as ReadInput builds them
 BTN_FIRE    = $01
@@ -214,6 +215,7 @@ farVec      = nIptr     ; dead outside the picture and the vblank
     BANK 5                  ; the dialogs
     include "dialog.asm"
     include "intro.asm"
+    include "brlogic.asm"
     echo "bank 5 ends at", .
     IF . > $FFE0
         ERR "bank 5 is full"

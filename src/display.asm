@@ -489,3 +489,5 @@ SnakeHi:
     ENDIF
     ENDIF
 
+    include "bridge.asm"
+    include "ending.asm"

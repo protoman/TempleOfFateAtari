@@ -28,7 +28,7 @@
     # maze (sequence of exists to leave, like top, left, top, bottom)
     # correct route plays beep, incorrect plays bump
 
-- Mayapore village
+- Karmapore village
     #ZONE
     # talk?
     # how to get money?
@@ -39,7 +39,7 @@
 
 
 ##############################################################################################################################################################################################
-OK, let's start building our first zone, the Mayapore village.
+OK, let's start building our first zone, the Karmapore village.
 
 Zone structure:
 ####
@@ -72,7 +72,7 @@ The ones not yet described, leave as empty for now, we can do it later.
 
 ==============================================================================================================
 
-Mayapore village rooms (left to right, first row to second):
+Karmapore village rooms (left to right, first row to second):
 
 - Village entrance (start point)
 
@@ -111,7 +111,7 @@ Mayapore village rooms (left to right, first row to second):
 
 - Mayor House
     # the Mayor and a couple of citizens here.
-    # the mayor says CURSE STARTED WHEN SANKARA STONE WAS STOLEN
+    # the mayor says CURSE STARTED WHEN KISMET STONE WAS STOLEN
     # citizen says: WHO STOLE IT IS EVIL and WHERE IT COULD BE?
 
 

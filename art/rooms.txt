@@ -95,11 +95,11 @@
 ####.....######.....
 ######....####......
 ######..............
-# ---- Mayapore village: 8 rooms in two rows of four, in this order. Exits are 2 tiles: rows 9-10 at the sides, the two
+# ---- Karmapore village: 8 rooms in two rows of four, in this order. Exits are 2 tiles: rows 9-10 at the sides, the two
 # middle columns at the top and bottom. A room with an exit on one side only has the gap on BOTH sides here (the
 # playfield is mirrored): the game plugs the other one with the ball, see VilBall in display.asm.
 [village]
-# The entrance of Mayapore, with three bushes. Exits right and down. The compass shows a passage to the forest here.
+# The entrance of Karmapore, with three bushes. Exits right and down. The compass shows a passage to the forest here.
 ####################
 #...................
 #.................##

@@ -1,4 +1,4 @@
-"""Mayapore: walk every exit between its eight rooms, and the sides that are closed."""
+"""Karmapore: walk every exit between its eight rooms, and the sides that are closed."""
 from collections import deque
 from common import check, continue_in, village_key
 e = continue_in(village_key(), 4, 76, 72)

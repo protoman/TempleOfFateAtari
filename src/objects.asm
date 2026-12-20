@@ -18,7 +18,7 @@ StaticObjs:
     .byte ROOM_NIGHTCLUB, ID_PATRON+1,   118-BIAS,  9
     .byte ROOM_NIGHTCLUB, ID_PATRON+2,    34-BIAS, 12
     .byte ROOM_NIGHTCLUB, ID_PATRON+3,   118-BIAS, 14
-    ; Mayapore. The order within a room is the slot order: VilTalk in game.asm says what each slot says. $20 = walks left first
+    ; Karmapore. The order within a room is the slot order: VilTalk in game.asm says what each slot says. $20 = walks left first
     .byte ROOM_BAR, ID_BARTENDER,        128-BIAS,  3
     .byte ROOM_BAR, ID_PATRON,            34-BIAS,  7
     .byte ROOM_BAR, ID_PATRON+1,         118-BIAS,  9

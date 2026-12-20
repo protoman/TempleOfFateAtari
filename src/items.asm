@@ -1082,7 +1082,7 @@ MazeStep subroutine
     rts
 
 ; ==============================================================================
-; Mayapore village: rooms ROOM_VILLAGE .. +7, two rows of four. Walking out of an exit changes `room` and puts him at the
+; Karmapore village: rooms ROOM_VILLAGE .. +7, two rows of four. Walking out of an exit changes `room` and puts him at the
 ; opposite side (bank 0 then loads the room). The walls decide where the exits are: the edges can only be reached there.
 ; ==============================================================================
 VillageStep subroutine

@@ -281,20 +281,27 @@ Hidden Items in the Zone
     # the enemies zig-zag between the two ends of the open part of their row, a pixel every other frame; they do not follow the cart
     # one in each of two chunks waits (a green bat): still until its row is far enough down, then it turns into a red crab and zig-zags, first to the side the cart is on
     # hitting a wall loses all 3 hearts: the mini-game starts again. An enemy touching the cart costs one heart
-    # win by surviving a timer (90 seconds, a bar in the status area, as in the river), then "YOU ESCAPED! / THE END"
+    # win by surviving a timer (90 seconds, a bar in the status area, as in the river): "CUT THE ROPE", and the bridge
     # once you are on it there is no going back: the ladder saves first, so loading a save starts the mini-game again
     # the joystick up makes the track 20% faster, down 20% slower: more control to dodge (a chunk-chunk, the gaps of the rail, while it is held)
+    # the cart steers at 1.05 pixels a frame (it was 1.5: too quick)
     # sounds: a blip for the shot, a noise burst for a crash (a wall or an enemy)
     # brown walls on a dark floor; the cart cream, the crab red, the bat green
     # still to do: nicer art
 
-- Crossing:
-    # cut the rope in time
-    # button smash, you have to press the button fast to cut the rope in time.
+- Crossing (the bridge, the last room; built):
+    # a side view: you stand at the right end of a rope bridge with a machete (given in the room: "CUT THE ROPE / MASH FIRE!")
+    # a pack of three runs along the bridge from the left, a pixel every 28 frames: 30 seconds to reach you, a bar at the top shows it
+    # a second bar is your power: each press of fire is +16 (the machete swings), it loses 1 a frame: it takes about 4 presses a second to hold it, 6 to fill it
+    # every other frame, three quarters of the power is added to the cut: at the top the ropes go in about 11 seconds, with half of it about twice that
+    # the rope frays from both ends. When it is cut the bridge falls with the pack; if they reach you first it is game over and the room starts again
+    # (the game is saved when the mine cart is won, so loading starts on the bridge)
 
-- Ending:
-    # show a map with a plane and a line on the path it follows
-    # have a music background
+- Ending (built):
+    # after the bridge: the temple crumbling from far away. Dusk sky, mountains, the hero from behind, and the castle of rock on the right
+    # (a column of 23 rows of 8 cells): after a moment, from the top down, rows lose half their cells at random, with a rumble. About 13 seconds
+    # then "YOU ESCAPED! / THE END" and the title
+    # to do (the first idea): a map with a plane and a line on the path it follows; a music background
 
 Items:
     Whip: bought in the village store. Shots a short-range projectile that goes away and back to the player, like a boomerang. It can kill enemies, and only shots left and right

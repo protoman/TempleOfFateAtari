@@ -274,13 +274,17 @@ Hidden Items in the Zone
             # go to that room: the exit to the mine cart is there
 
 - Mine cart escape:
-    # like River Raid, seen from the other side: the cart is at the bottom and the track scrolls down
-    # you shoot the enemies riding carts (they do not shoot back)
-    # playfield terrain (mirrored) to dodge, including branches (mirrored too)
+    # like River Raid, seen from the other side: the cart is at the bottom and the track scrolls down, a line a frame (smooth)
+    # built, in its own kernel (src/mine.asm). The speed rises a little every 8 seconds, from 1 to 1.6 lines a frame
+    # playfield terrain (mirrored) to dodge: the track is chunks of rows (narrowing, an island, a mix, open), each opening into the next
+    # you shoot the enemies riding carts (they do not shoot back): the fire button, one shot at a time, going up
+    # the enemies zig-zag between the two ends of the open part of their row, a pixel every other frame; they do not follow the cart
+    # one in each of two chunks waits (a lurker): still until its row is far enough down, then it zig-zags, first to the side the cart is on
     # hitting a wall loses all 3 hearts: the mini-game starts again. An enemy touching the cart costs one heart
-    # win by surviving a timer (a bar in the status area, as in the river)
-    # once you are on it there is no going back
-    # built in steps: the track, the cart, the timer and the walls; then the shot; then the enemy carts; then the ending
+    # win by surviving a timer (90 seconds, a bar in the status area, as in the river), then "YOU ESCAPED! / THE END"
+    # once you are on it there is no going back: the ladder saves first, so loading a save starts the mini-game again
+    # sounds: a blip for the shot, a noise burst for a crash (a wall or an enemy)
+    # still to do: the art (the sprites and colours are plain), a longer variety of chunks
 
 - Crossing:
     # cut the rope in time

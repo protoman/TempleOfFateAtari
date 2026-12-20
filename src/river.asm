@@ -209,42 +209,15 @@ RvPos subroutine            ; A = x, X = 0 or 1
 
 ; ---- the picture: 16 lines of status (a square per hit left, a bar for the time left), 176 lines of river
 RvPicture subroutine
-    sta WSYNC
-    lda #0
-    sta VBLANK
-    lda #$44
-    sta COLUPF
-    ldx #2
-    jsr .lines
     ldx rlife
-    lda RvSquares,x
-    sta PF2
-    ldx #8
-    jsr .lines
-    lda #0
-    sta PF2
-    ldx #2
-    jsr .lines
     lda #RV_SECONDS+7
     sec
     sbc rsec
     lsr
     lsr
     lsr
-    tax
-    sta WSYNC
-    lda #$0C
-    sta COLUPF
-    lda RvBar1,x
-    sta PF1
-    lda RvBar2,x
-    sta PF2
-    sta WSYNC
-    sta WSYNC
-    lda #0
-    sta PF1
-    sta PF2
-    sta WSYNC
+    tay
+    jsr RvStatus
     lda #$96
     sta COLUBK
     lda #$C4
@@ -253,6 +226,39 @@ RvPicture subroutine
     sta PF0
     ldy #0
     jmp RvLines
+
+RvStatus subroutine         ; X = hearts left (0-3), Y = the bar's length (0-15). The mine cart has it too
+    sta WSYNC
+    lda #0
+    sta VBLANK
+    lda #$44
+    sta COLUPF
+    stx tmp
+    ldx #2
+    jsr .lines
+    ldx tmp
+    lda RvSquares,x
+    sta PF2
+    ldx #8
+    jsr .lines
+    lda #0
+    sta PF2
+    ldx #2
+    jsr .lines
+    sta WSYNC
+    lda #$0C
+    sta COLUPF
+    lda RvBar1,y
+    sta PF1
+    lda RvBar2,y
+    sta PF2
+    sta WSYNC
+    sta WSYNC
+    lda #0
+    sta PF1
+    sta PF2
+    sta WSYNC
+    rts
 .lines
     sta WSYNC
     dex

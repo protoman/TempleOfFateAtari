@@ -56,7 +56,7 @@ def frames_262(name, spots, dirs=("up", "down", "left", "right")):
 # ---- the bells
 SPOTS = [(32, 20), (120, 36), (32, 108), (120, 124)]
 def tune(seed=None):
-    a = 3 * 0x1000 + (e.sym["Tunes"] & 0xfff) + 2 * ((v("seed") if seed is None else seed) & 15)
+    a = 1 * 0x1000 + (e.sym["Tunes"] & 0xfff) + 2 * ((v("seed") if seed is None else seed) & 15)
     return [e.rom[a] >> 2 * i & 3 for i in range(4)] + [e.rom[a + 1] & 3]
 def listen():
     """wait for the room to finish playing; the bells that lit, in order"""
@@ -251,7 +251,7 @@ frames_262("hall", [(56, 40), (20, 120), (130, 60), (77, 24)])
 # ---- the library
 SH = [(32, 3), (120, 7), (32, 8), (120, 12), (32, 16), (120, 17)]
 def behind(i):
-    return e.rom[3 * 0x1000 + (e.sym["ShelfLay"] & 0xfff) + (v("seed") & 7) + i]
+    return e.rom[1 * 0x1000 + (e.sym["ShelfLay"] & 0xfff) + (v("seed") & 7) + i]
 def search(i):
     x_, r_ = SH[i]
     place(x_ - 4, r_ * 8 - 4); e.run(5)

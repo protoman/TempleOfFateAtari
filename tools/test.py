@@ -8,8 +8,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TESTS = ["rooms", "village", "forest", "snakes", "dinner", "temple", "dungeon", "insect", "progress"]
-TIMEOUT = 1500
+TESTS = ["rooms", "village", "forest", "snakes", "dinner", "temple", "dungeon", "insect", "mine", "progress"]
+TIMEOUT = 2400
 
 
 def run(name):

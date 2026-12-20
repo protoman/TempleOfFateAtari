@@ -63,7 +63,13 @@ ColdStart subroutine
 MainLoop subroutine
     lda room
     cmp #ROOM_RIVER
+    beq .river
+    cmp #ROOM_MINE
     bne .frame
+    lda saveStep
+    bne .frame
+    jmp MineRoom
+.river
     lda saveStep
     bne .frame              ; getting here is saved first
     jmp RiverRoom
@@ -102,6 +108,7 @@ MainLoop subroutine
     ora talk
     bne .noTemple
     FAR 3, TempleStep
+    FAR 1, TempleRooms
     lda room                ; the dungeon's rooms with a puzzle: their steps are in bank 2 (bank 3 was full)
     cmp #ROOM_DUNGEON_INSECT
     bne .notInsect
@@ -229,6 +236,16 @@ OverscanTimed               ; (the display has started the timer itself)
     jsr NpcFinish
 .next
     jmp MainLoop
+
+MineRoom subroutine         ; the mine cart: the same, and winning it is the end
+    FAR 3, MineCart
+    bcc .won
+    jmp ColdStart
+.won
+    lda #DLG_ESCAPE
+    sta msg
+    FAR DIALOG_BANK, DialogShow
+    jmp ColdStart
 
 RiverRoom subroutine        ; the river runs its own frames until it is won or RESET
     FAR 3, River
@@ -1494,10 +1511,11 @@ NpcTalk subroutine          ; `talk` = the id of what was touched, and its slot 
     lda room
     cmp #ROOM_DUNGEON_A
     bcc .notDungeon
-    lda #DLG_MINE_CART      ; the dungeon: the ladder in the room the sun room named. The mine cart is yet to come
-    sta msg
-    FAR DIALOG_BANK, DialogShow
-    jmp .noCoin
+    lda #ROOM_MINE          ; the dungeon: the ladder in the room the sun room named leads to the mine cart, saved first
+    sta room
+    lda #1
+    sta saveStep
+    jmp EnterAt
 .notDungeon
     lda room
     cmp #ROOM_FOREST5

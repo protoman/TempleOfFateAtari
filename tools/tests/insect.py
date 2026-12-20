@@ -106,17 +106,7 @@ check("... nor before he has the clock", not ladder(), ladder())
 arrive(at(8 + 1, low=4), B, 40, 72); e.run(4)
 x = [s for s in (1, 2, 3, 4) if v("fid", s) & 0x1F == 16][0]
 place(100, 126); e.run(3)
-bank = e.bank
-for _ in range(10):
-    if e.bank == 5: break
+for _ in range(400):
     e.frame()
-check("touching it: a message (the mine cart is not built yet)", e.bank == 5, e.bank)
-e.run(60); e.run(3, "fire"); e.run(20)
-check("... and he is still in the room, with the ladder", v("room") == B and bool(ladder()), (v("room"), ladder()))
-e.run(30)
-check("... standing on it does not say it again", e.bank != 5, e.bank)
-place(100, 60); e.run(10); place(100, 126)
-for _ in range(10):
-    if e.bank == 5: break
-    e.frame()
-check("... walking off and on again does", e.bank == 5, e.bank)
+    if v("room") == 35 and e.bank == 3: break
+check("touching it: the mine cart starts, and the key says he is there", v("room") == 35 and e.bank == 3 and e.key.mem[0x7E03] == 35, (v("room"), e.bank, e.key.mem[0x7E03]))

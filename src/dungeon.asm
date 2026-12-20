@@ -267,10 +267,10 @@ RatDX:
     .byte 1, $FF, 0, 0
 RatDY:
     .byte 0, 0, 1, $FF
-RatX:                       ; sprite x 76, 30, 132, 132, less 25
-    .byte 51, 5, 107, 107
-RatY:                       ; sprite top 40, 88, 88, 122, less 2
-    .byte 38, 86, 86, 120
+RatX:                       ; sprite x 76, 30, 132, 76, less 25
+    .byte 51, 5, 107, 51
+RatY:                       ; sprite top 40, 88, 88, 120, less 2
+    .byte 38, 86, 86, 118
 
 ; ---- the wall room: the clock is in a vault with two walls, which only the whip breaks (a hit each, from outside).
 ; `gate` says how many are gone, 0-2, and picks the map (in the room only: leave and they are back). The clock is his

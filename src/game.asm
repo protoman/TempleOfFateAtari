@@ -285,7 +285,15 @@ LiftScene subroutine        ; the easter egg: a lift raises the hero to the ark 
 
 MineRoom subroutine         ; the mine cart: the same, and winning it is the end
     FAR 3, MineCart
+.back
     bcc .won
+    lda SWCHB
+    lsr
+    bcc .reset              ; RESET: from the title. Else it was SELECT: the mine cart goes on after it
+    FAR 1, PauseShow
+    FAR 3, MineResume
+    jmp .back
+.reset
     jmp ColdStart
 .won
     lda #DLG_BRIDGE         ; the bridge: saved first, so a game over starts it again
@@ -308,6 +316,10 @@ BridgeRoom subroutine       ; the bridge: the picture is bank 6's, the game bank
     FAR 6, BrFrame
     FAR DIALOG_BANK, BrLogic
     bcs .leave
+    lda SWCHB
+    and #2
+    bne .over
+    FAR 1, PauseShow
 .over
     lda INTIM
     bne .over
@@ -356,7 +368,15 @@ BridgeRoom subroutine       ; the bridge: the picture is bank 6's, the game bank
 
 RiverRoom subroutine        ; the river runs its own frames until it is won or RESET
     FAR 3, River
+.back
     bcc .won
+    lda SWCHB
+    lsr
+    bcc .reset
+    FAR 1, PauseShow
+    FAR 3, RiverResume
+    jmp .back
+.reset
     jmp ColdStart
 .won
     lda #NPC_RIGHT
@@ -381,8 +401,14 @@ Logic subroutine
 .armed
     lda SWCHB
     and #1
-    bne .noReset
+    bne .notReset
     jmp ColdStart           ; RESET restarts
+.notReset
+    lda SWCHB
+    and #2
+    bne .noReset
+    FAR 1, PauseShow        ; SELECT pauses
+    sta CXCLR               ; (the text is not a wall hit)
 .noReset
     lda npcWho
     and #NPC_PENDING        ; the beep or the buzz of an answer is playing: the game is paused until it has ended

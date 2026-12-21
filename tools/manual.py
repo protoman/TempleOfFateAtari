@@ -408,8 +408,8 @@ def controls():
             [P("Use the chosen item", CELL), P("<b>Tap</b> the fire button. The item is used when you <b>let go</b>.", CELL)],
             [P("Choose another item", CELL), P("<b>Hold</b> fire and push the stick <b>left</b> or <b>right</b>.", CELL)],
             [P("Drop the item", CELL), P("<b>Hold</b> fire and push the stick <b>down</b>.", CELL)],
-            [P("Take an item", CELL), P("Just walk over it.", CELL)],
-            [P("Talk, open, search", CELL), P("Walk into people, doors, lids, shelves and the like. Touching is how you talk to things.", CELL)],
+            [P("Take, talk, open", CELL), P("Walk over an item to take it, and into people, doors, lids and shelves.", CELL)],
+            [P("Pause", CELL), P("<b>SELECT</b> stops the game. Press it again to go on.", CELL)],
             [P("Restart", CELL), P("<b>RESET</b> switch.", CELL)]]
     return ([Mark("controls", ["stand", "player2"])] + head("Learn the ropes", "CONTROLS AND THE SCREEN") + [
         Table([[Joy(), [P("Everything is played with <b>one joystick</b> and its single button.", BODY),

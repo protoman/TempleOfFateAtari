@@ -38,7 +38,8 @@ River subroutine
     sta sfxT
     sta AUDV0
     sta AUDV1
-.frame
+RiverLoop:
+RiverResume = RiverLoop
     lda #2
     sta VBLANK
     sta VSYNC
@@ -62,7 +63,7 @@ River subroutine
     lda INTIM
     bne .over
     sta WSYNC
-    jmp .frame
+    jmp RiverLoop
 .leave                      ; X = 0: won, else RESET
     lda #0
     sta AUDV0
@@ -380,8 +381,9 @@ RvLogic subroutine
     jmp .noReset
 .armed
     lda SWCHB
-    and #1
-    bne .noReset
+    and #3                  ; RESET or SELECT: out (the caller reads which, and the game goes on or starts again)
+    eor #3
+    beq .noReset
     ldx #1
     sec
     rts

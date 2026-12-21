@@ -24,6 +24,7 @@ This is the skeleton: one room, a player, four items to pick up and use.
 | Use the selected item| tap the button (it happens on **release**)                  |
 | Change item          | hold the button + left / right                              |
 | Drop the item        | hold the button + down                                      |
+| Pause / go on        | SELECT                                                      |
 | Restart              | RESET                                                       |
 
 Changing or dropping an item cancels that hold: letting go afterwards does nothing. You do not

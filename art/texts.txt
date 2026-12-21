@@ -7,5 +7,6 @@ TxTitle2 = FATE
 TxCopy1 = (C) IURI
 TxCopy2 = FIEDORUK
 TxPressFire = PRESS FIRE
+TxPaused = PAUSED
 TxNewGame = NEW GAME
 TxContinue = CONTINUE

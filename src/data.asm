@@ -22,6 +22,9 @@ SfxLen:
         FARROW 2, ExitStep
         FARROW 1, FlushItem
         FARROW 1, PasswordShow
+        FARROW 1, PauseShow
+        FARROW 3, MineResume
+        FARROW 3, RiverResume
         FARROW 1, SaveGame
         FARROW 3, MineCart
         FARROW DIALOG_BANK, DialogShow

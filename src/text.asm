@@ -51,6 +51,8 @@ tPtr    = pptr          ; six pointers, 12 bytes: pptr, iptr, nIptr, icon 0-5
 ; ---- messages. X = message id. Up to three lines, 2x high, centred.
 MSG_PW      = 1
 MSG_SAVED   = 2
+MSG_PAUSED  = 3
+TX_PAUSED   = 3
 
 ; Show message `msg` for Y frames (0 = until RESET is pressed). The loop is here so that the
 ; gap between frames is a few cycles: a frame must start early in a line to be 262 lines.
@@ -71,6 +73,30 @@ MessageFrames subroutine    ; the frame count is in RAM, not pushed: this is on 
     dec dropR
     bne .frame
 .done
+    rts
+
+PauseShow subroutine        ; SELECT: PAUSED until SELECT is let go, pressed and let go again. The stack is nearly full when it
+    lda msg                 ; is called, so nothing is pushed: msg goes to iter, and dropR counts the three steps. All of them
+    sta iter                ; (and tmp, and the pointers) are made again in every vblank, by the rooms and the mini-games alike
+    lda #0
+    sta AUDV0
+    lda #MSG_PAUSED
+    sta msg
+    lda #3                  ; 3: wait for SELECT up, 2: for it down, 1: for it up again
+    sta dropR
+.frame
+    jsr MessageTop
+    jsr MessageRest
+    lda dropR
+    asl
+    and #2                  ; the level SELECT must have (SWCHB bit 1: 1 = up) in this step
+    eor SWCHB
+    and #2
+    bne .frame
+    dec dropR
+    bne .frame
+    lda iter
+    sta msg
     rts
 
 MsgSfx subroutine           ; SfxTick of bank 0: the effect's frames count down, then the voice is turned off
@@ -240,20 +266,21 @@ Blank subroutine            ; X lines of nothing
 
     include "../gen/text.inc"
 
-TxLo:   .byte 0, <TxPassword, 0, 0, <TxSaved, 0, 0, 0, 0, <TxPressFire
-TxHi:   .byte 0, >TxPassword, 0, 0, >TxSaved, 0, 0, 0, 0, >TxPressFire
+TxLo:   .byte 0, <TxPassword, 0, <TxPaused, <TxSaved, 0, 0, 0, 0, <TxPressFire
+TxHi:   .byte 0, >TxPassword, 0, >TxPaused, >TxSaved, 0, 0, 0, 0, >TxPressFire
 TX_PASSWORD = 1
 TX_START    = 2
 TX_FIRE     = 9
 TX_NEWGAME  = 10
 TX_CONTINUE = 11
 
-;              (none) PW    SAVED
+;              (none) PW    SAVED  PAUSED
 ; INTIM value at which the text starts: 227 - lines*76/64, so the text sits where Blank put it
-MsgWait: .byte 0,     150,   143
+MsgWait: .byte 0,     150,   143,   143
 MsgCol: .byte 0
     COLB $0E
     COLB $C8
-MsgL1:  .byte 0,      1,     4
-MsgL2:  .byte 0,      0,     0
-MsgL3:  .byte 0,      0,     0
+    COLB $0E
+MsgL1:  .byte 0,      1,     4,     TX_PAUSED
+MsgL2:  .byte 0,      0,     0,     0
+MsgL3:  .byte 0,      0,     0,     0

@@ -299,39 +299,6 @@ Pickup subroutine           ; walking onto a floor object: take it, or touch the
 .done
     rts
 
-Spend subroutine            ; a single-use item was used: out of the inventory, and back where it came from
-    ldx sel
-    ldy inv,x
-    lda ItemSingle-1,y
-    beq .rts                ; never used up
-    tya
-    sec
-    sbc #1
-    asl
-    asl
-    tay                     ; its row in HomeTab2
-    jsr RemoveSel
-    lda HomeTab2+1,y
-    cmp room
-    bne .rts                ; it lives elsewhere: it is there when that room loads
-    jsr FreeSlot
-    cpx #0
-    beq .rts
-    lda HomeTab2,y
-    ora #$80                ; not pickable until nothing touches him
-    sta fid,x
-    lda HomeTab2+2,y
-    sta fx,x
-    lda HomeTab2+3,y
-    sta fr,x
-.rts
-    rts
-
-HomeTab2:
-    ITEM_TABLE
-ItemSingle:                 ; by item id: 1 = one use and it is gone
-    .byte 1, 0, 0, 0, 1, 0, 0, 0
-
 UseItem subroutine
     lda nInv
     bne .have
@@ -1075,11 +1042,7 @@ MazeStep subroutine
 .wrong
     lda #0
     sta mazeStep
-    lda #SFX_WRONG
-    jsr PlaySfx2
-    lda #NPC_WRONG
-    sta npcWho
-    rts
+    jmp Buzz
 
 ; ==============================================================================
 ; Karmapore village: rooms ROOM_VILLAGE .. +7, two rows of four. Walking out of an exit changes `room` and puts him at the
@@ -1124,17 +1087,7 @@ VillageStep subroutine
 .back
     lda #ROOM_VILLAGE
 .goHole
-    sta room
-    stx px
-    stx opx
-    sty py
-    sty opy
-    lda #0
-    sta blocked
-    sta probe
-    sta shn
-    sta talk
-    rts
+    jmp PutHero
 .noHole
     ; ---- the exits are just as big as he needs: pushing against the wall next to one slides him into it
     lda blocked
@@ -1307,6 +1260,9 @@ VillageStep subroutine
     ldy #72
 .goFar
 .go
+    jmp PutHero
+
+PutHero subroutine          ; room A, the hero at x X and y Y, nothing pushing him and no shot
     sta room
     stx px
     stx opx
@@ -1317,6 +1273,13 @@ VillageStep subroutine
     sta probe
     sta shn
     sta talk
+    rts
+
+Buzz subroutine             ; the wrong answer: the buzz, and when it ends NpcFinish starts the room again
+    lda #SFX_WRONG
+    jsr PlaySfx2
+    lda #NPC_WRONG
+    sta npcWho
     rts
 TempleUp:                   ; from the dinner room on: dinner, test room, bells, gallery, ritual, dungeon, library, hall
     .byte ROOM_FOREST8, 0, ROOM_LIBRARY, ROOM_HALL, ROOM_GALLERY, 0, 0, ROOM_DINNER
@@ -1577,11 +1540,7 @@ Cemetery subroutine
     adc #11
     cmp #23
     bcs .move               ; nor up or down
-    lda #SFX_WRONG
-    jsr PlaySfx2
-    lda #NPC_WRONG
-    sta npcWho              ; the buzz, and then the room starts again (NpcFinish)
-    rts
+    jmp Buzz                ; and then the room starts again (NpcFinish)
 .move
     lda frame
     and #1

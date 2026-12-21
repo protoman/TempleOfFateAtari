@@ -416,4 +416,3 @@ PasswordEntry subroutine
     sec
     rts
 
-    include "../gen/pwfont.inc"

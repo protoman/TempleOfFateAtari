@@ -224,6 +224,13 @@ EntryAddr subroutine        ; iter (1..) -> A, X = address of that item's world 
     lda #>SK_ITEMS
     rts
 
+EntryRoom subroutine        ; A = where item `iter` is (its entry's room byte). C = 1: the key could not be read
+    jsr EntryAddr
+    ldy #4
+    jsr SkGet
+    lda SkBuf+1
+    rts
+
 ; ---- header and inventory
 SaveHeader subroutine
     lda #'T
@@ -277,11 +284,8 @@ SaveInv subroutine
 ; touched if it said "this room" or "carried" (the RAM knew about it); if such an item is in
 ; neither place any more it was used up.
 FlushOne subroutine         ; write back the world entry of item `iter`
-    jsr EntryAddr
-    ldy #4
-    jsr SkGet
+    jsr EntryRoom
     bcs .next
-    lda SkBuf+1
     cmp room
     beq .mine
     cmp #ROOM_GONE          ; used up once: it went home, and may have been picked up again since
@@ -478,11 +482,8 @@ CoinElsewhere subroutine    ; C=1: the key says the coin is lying in another roo
     bne .no
     lda #ID_COIN
     sta iter
-    jsr EntryAddr
-    ldy #4
-    jsr SkGet
+    jsr EntryRoom
     bcs .no
-    lda SkBuf+1
     cmp room
     beq .no
     cmp #N_ROOMS            ; carried, gone
@@ -567,11 +568,8 @@ LoadItems subroutine        ; the items lying in room `room`, into free floor sl
     bpl .carried
     lda noKey
     bne .home
-    jsr EntryAddr
-    ldy #4
-    jsr SkGet
+    jsr EntryRoom
     bcs .next
-    lda SkBuf+1
     cmp #ROOM_GONE
     beq .home
     cmp room

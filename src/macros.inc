@@ -74,11 +74,23 @@
         .byte ID_COMPASS       , $FF,             0,       0   ; dug up in the cemetery
     ENDM
 
-    MAC FAR                 ; FAR bank, routine: call it in another bank. Result flags are kept (carry).
-        lda #<{2}
-        sta farVec
-        lda #>{2}
-        sta farVec+1
-        ldx #{1}
-        jsr FARCALL
+    MAC FARROW              ; one line of FARLIST (data.asm), read in four passes
+        IF FARPASS == 0
+Far_{2} = FarIdx
+FarIdx SET FarIdx + 1
+        ENDIF
+        IF FARPASS == 1
+        .byte <{2}
+        ENDIF
+        IF FARPASS == 2
+        .byte >{2}
+        ENDIF
+        IF FARPASS == 3
+        .byte {1}
+        ENDIF
+    ENDM
+
+    MAC FAR                 ; FAR bank, routine: call it in another bank, from bank 0 only (the stub returns there).
+        ldx #Far_{2}        ; Result flags are kept (carry). The bank is named again in FARLIST (data.asm)
+        jsr FarGo
     ENDM

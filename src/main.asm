@@ -184,6 +184,7 @@ farVec      = nIptr     ; dead outside the picture and the vblank
     ENDIF
     STUB 0
     BANK 1                  ; SaveKey, text screens and what they read. Called with FAR.
+    include "../gen/pwfont.inc"     ; first: it wants a page of its own, and the bank starts on one
     include "savekey.asm"
     include "text.asm"
     include "password.asm"
@@ -196,6 +197,7 @@ farVec      = nIptr     ; dead outside the picture and the vblank
     BANK 2                  ; the inventory and the weapons. Called with FAR.
     include "items.asm"
     include "dungeon.asm"
+    include "temple.asm"
     echo "bank 2 ends at", .
     IF . > $FFE0
         ERR "bank 2 is full"
@@ -204,7 +206,6 @@ farVec      = nIptr     ; dead outside the picture and the vblank
     BANK 3                  ; the river mini-game: its own kernel and frame loop
     include "river.asm"
     include "mine.asm"
-    include "temple.asm"
     echo "bank 3 ends at", .
     IF . > $FFE0
         ERR "bank 3 is full"

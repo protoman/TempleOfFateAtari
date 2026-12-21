@@ -113,7 +113,7 @@ MainLoop subroutine
     lda saveStep
     ora talk
     bne .noTemple
-    FAR 3, TempleStep
+    FAR 2, TempleStep
     FAR 1, TempleRooms
     lda room                ; the dungeon's rooms with a puzzle: their steps are in bank 2 (bank 3 was full)
     cmp #ROOM_DUNGEON_INSECT

@@ -73,27 +73,6 @@ MessageFrames subroutine    ; the frame count is in RAM, not pushed: this is on 
 .done
     rts
 
-MessageWaitFire subroutine  ; message `msg` until fire is pressed (after 20 frames) and let go again; the sound keeps going
-    lda #0
-    sta dropR
-.frame
-    jsr MessageTop
-    jsr MessageRest
-    jsr MsgSfx
-    inc dropR
-    lda dropR
-    cmp #20
-    bcc .frame
-    bit INPT4
-    bmi .frame
-.release
-    jsr MessageTop
-    jsr MessageRest
-    jsr MsgSfx
-    bit INPT4
-    bpl .release
-    rts
-
 MsgSfx subroutine           ; SfxTick of bank 0: the effect's frames count down, then the voice is turned off
     lda sfxT
     beq .off
@@ -207,7 +186,9 @@ SetupText subroutine
     sta HMCLR
     rts
 
-    align 32                ; the loop must not cross a page
+    IF ((. + 6) & $FF) >= $FC
+    align 256               ; the loop must not cross a page: only when it would
+    ENDIF
 TxPosObj subroutine         ; the same as PosObj in bank 0
     sec
     sbc #POSADJ
@@ -270,7 +251,6 @@ TX_CONTINUE = 11
 ;              (none) PW    SAVED
 ; INTIM value at which the text starts: 227 - lines*76/64, so the text sits where Blank put it
 MsgWait: .byte 0,     150,   143
-MsgTop: .byte 0,      64,    70
 MsgCol: .byte 0,      $0E,   $C8
 MsgL1:  .byte 0,      1,     4
 MsgL2:  .byte 0,      0,     0

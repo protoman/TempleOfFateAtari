@@ -1,38 +1,6 @@
 ; ==============================================================================
-; Bank 3 has room besides the river, and bank 0 can call anything in it with FAR: the temple's rooms live here. It
-; has its own copy of the little routines it shares with bank 2 (a bank sees only its own ROM).
+; The temple's first rooms (bank 2, with the dungeon): bank 0 calls TempleStep with FAR.
 ; ==============================================================================
-PlaySfx3 subroutine         ; A = effect; keeps X
-    tay
-    lda SfxC3,y
-    sta AUDC0
-    lda SfxF3,y
-    sta AUDF0
-    lda SfxLen3,y
-    sta sfxT
-    lda #8
-    sta AUDV0
-    rts
-
-FreeSlot3 subroutine        ; X = first free floor slot, 0 if all are taken
-    ldx #1
-.look
-    lda fid,x
-    beq .rts
-    inx
-    cpx #N_SLOTS+1
-    bcc .look
-    ldx #0
-.rts
-    rts
-
-SfxC3:
-    .byte 4, 12, 8, 12, 6, 12, 1
-SfxF3:
-    .byte 10, 24, 6, 5, 31, 20, 27
-SfxLen3:
-    .byte 6, 3, 10, 24, 8, 5, 45
-
 ; ==============================================================================
 ; The temple below the dinner room: the bells, the dark gallery, the ritual room and the top of the dungeon. Once a
 ; frame, in the vblank.
@@ -51,37 +19,6 @@ TempleStep subroutine
     bne .rts
     jmp Hall                ; (the other rooms are TempleRooms', in bank 1)
 .rts
-    rts
-
-Hurt subroutine
-    lda hp
-    clc
-    adc #$40+55
-    sta hp
-    lda #SFX_WRONG
-    jmp PlaySfx3
-
-Touching subroutine         ; is he at the object in slot X? C=1: yes
-    lda fx,x
-    clc
-    adc #BIAS+7
-    sec
-    sbc px
-    cmp #PW+7
-    bcs .no
-    lda fr,x
-    asl
-    asl
-    asl
-    adc #7
-    sec
-    sbc py
-    cmp #PH+5
-    bcs .no
-    sec
-    rts
-.no
-    clc
     rts
 
 ; ---- the hall of idols: four statues, to be turned so that all look at the altar. Touching one turns it and the
@@ -129,7 +66,7 @@ Hall subroutine
     sbc #ID_STATUE_L
     cmp #2
     bcs .next
-    jsr Touching
+    jsr TouchingD
     bcs .hit
 .next
     dex
@@ -171,10 +108,10 @@ Hall subroutine
     lda #1
     sta saveStep
     lda #SFX_OK
-    jmp PlaySfx3
+    jmp PlaySfx2
 .notYet
     lda #SFX_USE
-    jmp PlaySfx3
+    jmp PlaySfx2
 
 FindStatue subroutine       ; X = the slot of statue Y
     ldx #N_SLOTS

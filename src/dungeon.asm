@@ -345,9 +345,6 @@ WallRoom subroutine
     jsr TouchingD
     bcc .rts
     jsr RandHour            ; progress 8 + the hour the sun room will show the way at
-    clc
-    adc #PR_CLOCK
-    sta prog
     lda noKey               ; (a password keeps three bits of the progress, a SaveKey four)
     bne .noSave
     lda #1
@@ -380,9 +377,6 @@ SunRoom subroutine
     cmp #PR_CLOCK
     bcc .going
     jsr RandHour
-    clc
-    adc #PR_CLOCK
-    sta prog
 .going
     lda frame
     and #31
@@ -500,7 +494,7 @@ SunRoom subroutine
 ClockId:                    ; the glyph for each hour: 0-6 (id 29 is the one he takes in the wall room: noon), 8 the night
     .byte 23, 24, 25, 29, 26, 27, 28, 0, ID_CLOCK|LIT
 
-RandHour subroutine         ; A = an hour, 0-6, other than the one he has (prog - 8)
+RandHour subroutine         ; prog = 8 + an hour, 0-6, other than the one he has
 .again
     lda INTIM
     eor frame
@@ -514,6 +508,9 @@ RandHour subroutine         ; A = an hour, 0-6, other than the one he has (prog 
     cmp tmp2
     beq .again
     lda tmp2
+    clc
+    adc #PR_CLOCK
+    sta prog
     rts
 
 TileX:                      ; the lit tile's x less BIAS, and row, by room: A, B, C, D

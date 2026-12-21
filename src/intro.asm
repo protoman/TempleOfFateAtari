@@ -56,40 +56,9 @@ IntroMenu subroutine        ; up and down (sel): NEW GAME / CONTINUE, without a 
     rts
 
 IntroFrame subroutine       ; one whole 262 line frame
-    lda #2
-    sta VBLANK
-    sta VSYNC
-    sta WSYNC
-    sta WSYNC
-    sta WSYNC
-    lda #0
-    sta VSYNC
-    lda #T_VBLANK
-    sta TIM64T
-    lda #0
-    sta GRP0
-    sta GRP1
-    sta ENAM0
-    sta ENAM1
-    sta ENABL
-    sta REFP0
-    sta REFP1
-    sta PF0
-    sta PF1
-    sta PF2
-    sta CTRLPF
-    sta COLUBK
-    sta VDELP0
-    sta VDELP1
+    jsr DFrameTop
     jsr IntroMusic
-.vblank
-    lda INTIM
-    bne .vblank
-    sta WSYNC
-    lda #0
-    sta VBLANK              ; picture on
-    lda #227
-    sta TIM64T
+    jsr DPictureOn
     ldx #18
     jsr DBlank
     lda #COL_TITLE
@@ -117,7 +86,7 @@ IntroFrame subroutine       ; one whole 262 line frame
     jsr DBlank
     lda #TX_COPY2
     jsr IDrawLine
-    jmp .wait
+    jmp DFrameEnd
 .menu
     and #1
     jsr MenuColor
@@ -133,20 +102,7 @@ IntroFrame subroutine       ; one whole 262 line frame
     ldx noKey
     lda SecondLabel,x
     jsr IDrawLine
-.wait
-    lda INTIM
-    bne .wait
-    sta WSYNC
-    sta WSYNC               ; first line below the picture
-    lda #2
-    sta VBLANK
-    lda #T_OVER
-    sta TIM64T
-.over
-    lda INTIM
-    bne .over
-    sta WSYNC
-    rts
+    jmp DFrameEnd
 
 FirstLabel:                 ; the menu's two lines, with a key and without
     .byte TX_NEWGAME, TX_START
@@ -174,6 +130,33 @@ GAP_A       = 5         ; blank lines between the bands
 GAP_B       = 5
 GAP_C       = 2
 
+ITEM_N  = 5             ; the item ids of the ring (1 key, 2 whip, 3 torch, 4 revolver, 5 save point), 0 = empty
+ITEM_NE = 0
+ITEM_E  = 1
+ITEM_SE = 0
+ITEM_S  = 4
+ITEM_SW = 0
+ITEM_W  = 2
+ITEM_NW = 0
+IT = IntroItems         ; (8 bytes a glyph; the first is empty)
+
+; The ring, a band at a time: x of player 0 and of player 1 (0 = where it is), what each draws (the low byte of the
+; address of its picture: they are all in one page), the lines of the band, the blank lines after it. Player 1 is
+; the hero in the middle bands.
+RingTab:
+    .byte RX_C,  0,     <(IT+8*ITEM_N),  <IT, 7, 0                                      ; N
+    .byte RX_NW, RX_NE, <(IT+8*ITEM_NW), <(IT+8*ITEM_NE), 7, GAP_A
+    .byte RX_W,  RX_PL, <IT, <IntroPlayer, 6, 0                                         ; the hero, with W and E at his sides
+    .byte 0,     0,     <(IT+8*ITEM_W),  <(IntroPlayer+6), 7, 0
+    .byte RX_E,  0,     <(IT+8*ITEM_E),  <(IntroPlayer+13), 7, 0                        ; (player 0 moves over, the hero keeps his line)
+    .byte 0,     0,     <IT, <(IntroPlayer+20), 5, GAP_B
+    .byte RX_NW, RX_NE, <(IT+8*ITEM_SW), <(IT+8*ITEM_SE), 7, GAP_C
+    .byte RX_C,  0,     <(IT+8*ITEM_S),  <IT, 7, 0                                      ; S
+RING_END = . - RingTab
+    IF >IntroPlayer != >(IntroItems+8*6)
+        ERR "the title's pictures must all be in one page"
+    ENDIF
+
 IntroRing subroutine
     lda #0
     sta NUSIZ0
@@ -181,133 +164,42 @@ IntroRing subroutine
     sta VDELP0
     sta VDELP1
     lda #COL_RING
-    jsr DTextColor
-    ; ---- N
-    lda #RX_C
+    sta COLUP0
+    sta COLUP1
+    ldy #0                  ; where in RingTab (kept in Y: the positioning leaves it alone)
+.band
+    lda RingTab,y           ; (player 1 only moves when player 0 does)
+    beq .ptrs
     ldx #0
     jsr DTxPosObj
-    jsr ApplyHM
-    ldx #0
-    lda RingItems+0
-    jsr GlyphPtr
-    ldx #2
-    lda #0
-    jsr GlyphPtr
-    ldx #7
-    jsr Rows
-    ; ---- NW and NE
-    lda #RX_NW
-    ldx #0
-    jsr DTxPosObj
-    lda #RX_NE
+    lda RingTab+1,y
+    beq .hm
     ldx #1
     jsr DTxPosObj
-    jsr ApplyHM
-    ldx #0
-    lda RingItems+7
-    jsr GlyphPtr
-    ldx #2
-    lda RingItems+1
-    jsr GlyphPtr
-    ldx #7
+.hm
+    jsr ApplyHM             ; two lines, the second one to set the pointers in
+.ptrs
+    lda #>IntroItems        ; the text's pointers share these bytes: the pages are set again each band
+    sta pptr+1
+    sta iptr+1
+    lda RingTab+2,y
+    sta pptr
+    lda RingTab+3,y
+    sta iptr
+    ldx RingTab+4,y         ; the lines
+    sty tmp
     jsr Rows
-    ldx #GAP_A
+    ldy tmp
+    ldx RingTab+5,y
+    beq .next
     jsr DBlank
-    ; ---- the player, with W and E at his sides
-    lda #RX_W
-    ldx #0
-    jsr DTxPosObj
-    lda #RX_PL
-    ldx #1
-    jsr DTxPosObj
-    jsr ApplyHM
-    ldx #0
-    lda #0
-    jsr GlyphPtr
-    lda #<IntroPlayer
-    sta iptr
-    lda #>IntroPlayer
-    sta iptr+1
-    ldx #6                  ; player lines 0-5
-    jsr Rows
-    ldx #0
-    lda RingItems+6
-    jsr GlyphPtr
-    lda #<(IntroPlayer+6)
-    sta iptr
-    lda #>(IntroPlayer+6)
-    sta iptr+1
-    ldx #7                  ; 6-12, with W
-    jsr Rows
-    lda #RX_E               ; E: player 0 moves over; the player keeps the line he is on (a waist line, so one
-    ldx #0                  ; doubled is not seen)
-    jsr DTxPosObj
-    jsr ApplyHM
-    ldx #0
-    lda RingItems+2
-    jsr GlyphPtr
-    lda #<(IntroPlayer+13)
-    sta iptr
-    lda #>(IntroPlayer+13)
-    sta iptr+1
-    ldx #7                  ; 13-19, with E
-    jsr Rows
-    ldx #0
-    lda #0
-    jsr GlyphPtr
-    lda #<(IntroPlayer+20)
-    sta iptr
-    lda #>(IntroPlayer+20)
-    sta iptr+1
-    ldx #5                  ; 20-24 (the last is the empty line)
-    jsr Rows
-    ldx #GAP_B
-    jsr DBlank
-    ; ---- SW and SE
-    lda #RX_NW
-    ldx #0
-    jsr DTxPosObj
-    lda #RX_NE
-    ldx #1
-    jsr DTxPosObj
-    jsr ApplyHM
-    ldx #0
-    lda RingItems+5
-    jsr GlyphPtr
-    ldx #2
-    lda RingItems+3
-    jsr GlyphPtr
-    ldx #7
-    jsr Rows
-    ldx #GAP_C
-    jsr DBlank
-    ; ---- S
-    lda #RX_C
-    ldx #0
-    jsr DTxPosObj
-    jsr ApplyHM
-    ldx #0
-    lda RingItems+4
-    jsr GlyphPtr
-    ldx #2
-    lda #0
-    jsr GlyphPtr
-    ldx #7
-    jsr Rows
-    rts
-
-RingItems:  .byte 5, 0, 1, 0, 4, 0, 2, 0    ; N NE E SE S SW W NW: item ids (1 key, 2 whip, 3 torch, 4 revolver, 5 save point), 0 = empty
-
-GlyphPtr subroutine         ; the glyph of item id A as the pointer at pptr,x (X = 0 or 2)
-    asl
-    asl
-    asl
+.next
+    tya
     clc
-    adc #<IntroItems
-    sta pptr,x
-    lda #>IntroItems
-    adc #0
-    sta pptr+1,x
+    adc #6
+    tay
+    cpy #RING_END
+    bne .band
     rts
 
 Rows subroutine             ; X lines: player 0 from (pptr), player 1 from (iptr), one byte each per line
@@ -331,6 +223,7 @@ ApplyHM subroutine          ; the fine positions set by the last TxPosObj calls,
     dex                     ; no HM register may change for 24 cycles after HMOVE
     bne .wait
     sta HMCLR
+    sta WSYNC
     rts
 
 ; ---- the tune: two voices, one entry per eighth note (13 frames): melody AUDF (pure tone, high) and bass AUDF (lower

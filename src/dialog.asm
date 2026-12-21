@@ -58,6 +58,14 @@ DMsgSfx subroutine           ; SfxTick of bank 0: the effect's frames count down
     rts
 
 DMessageTop subroutine       ; the first part of a 262 line frame of message `msg`: sync, vblank, picture on
+    jsr DFrameTop
+    sta AUDV1
+    jsr DPictureOn
+    ldx msg
+    lda DlgCol,x
+    jmp DTextColor
+
+DFrameTop subroutine         ; sync, the vblank timer, and everything off (the intro shares it). Leaves A = 0
     lda #2
     sta VBLANK
     sta VSYNC
@@ -75,6 +83,7 @@ DMessageTop subroutine       ; the first part of a 262 line frame of message `ms
     sta ENAM1
     sta ENABL
     sta REFP0
+    sta REFP1
     sta PF0
     sta PF1
     sta PF2
@@ -82,18 +91,18 @@ DMessageTop subroutine       ; the first part of a 262 line frame of message `ms
     sta COLUBK
     sta VDELP0
     sta VDELP1
-    sta AUDV1
+    rts
+
+DPictureOn subroutine        ; wait for the vblank timer, picture on, and a timer that expires mid-line, around line 190
 .vblank
     lda INTIM
     bne .vblank
     sta WSYNC
     lda #0
-    sta VBLANK              ; picture on
-    lda #227                ; expires mid-line, around line 190
+    sta VBLANK
+    lda #227
     sta TIM64T
-    ldx msg
-    lda DlgCol,x
-    jmp DTextColor
+    rts
 
 DMessageRest subroutine      ; ... and the rest: the timer says when the text starts, then the text, then the overscan
     ldx msg
@@ -116,6 +125,7 @@ DMessageRest subroutine      ; ... and the rest: the timer says when the text st
     ldx msg
     lda DlgL3,x
     jsr DDrawLine
+DFrameEnd subroutine         ; the rest of the picture, then the overscan, to the first line of the next frame (the intro shares it)
 .wait
     lda INTIM
     bne .wait
@@ -145,7 +155,9 @@ DSetupText subroutine
     DSETUPTEXT
     rts
 
-    align 32                ; the loop must not cross a page
+    IF ((. + 6) & $FF) >= $FC
+    align 256               ; the loop must not cross a page: only when it would
+    ENDIF
 DTxPosObj subroutine         ; the same as PosObj in bank 0
     sec
     sbc #POSADJ

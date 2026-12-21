@@ -12,7 +12,7 @@ RV_SECONDS  = 120
 RV_BAND     = 48
 RV_MINX     = 16
 RV_MAXX     = 136
-RV_T_OVER   = 34
+RV_T_OVER   = 34 + PAL_EXTRA_O
 RV_STEER    = 102           ; the boat moves 1 pixel a frame plus this many 256ths: 1.4
 
 rs          = rowItem       ; scroll inside a band
@@ -141,7 +141,8 @@ RvSetup subroutine
     sta NUSIZ1              ; the objects are double width
     lda #1
     sta CTRLPF
-    lda #$2C
+    PCOL $2C
+    lda #PCV
     sta COLUP0
     lda rbx
     ldx #0
@@ -218,9 +219,11 @@ RvPicture subroutine
     lsr
     tay
     jsr RvStatus
-    lda #$96
+    PCOL $96
+    lda #PCV
     sta COLUBK
-    lda #$C4
+    PCOL $C4
+    lda #PCV
     sta COLUPF
     lda #$F0
     sta PF0
@@ -231,7 +234,8 @@ RvStatus subroutine         ; X = hearts left (0-3), Y = the bar's length (0-15)
     sta WSYNC
     lda #0
     sta VBLANK
-    lda #$44
+    PCOL $44
+    lda #PCV
     sta COLUPF
     stx tmp
     ldx #2
@@ -246,7 +250,8 @@ RvStatus subroutine         ; X = hearts left (0-3), Y = the bar's length (0-15)
     ldx #2
     jsr .lines
     sta WSYNC
-    lda #$0C
+    PCOL $0C
+    lda #PCV
     sta COLUPF
     lda RvBar1,y
     sta PF1
@@ -273,8 +278,12 @@ RvLaneX:    .byte 20, 34, 48, 62, 76, 90, 104, 118
 RvCoarse:   .byte 3, 4, 5, 6, 7, 8, 9, 10
 RvHM:       .byte $E0, $F0, $00, $10, $20, $30, $40, $50
 
-RvCol:      .byte $00, $F4, $C8, $08, $3A
-
+RvCol:
+    COLB $00
+    COLB $F4
+    COLB $C8
+    COLB $08
+    COLB $3A
     align 256
 RvLines subroutine
 .line
@@ -514,7 +523,7 @@ RvLogic subroutine
     sta rs
     inc rfc
     lda rfc
-    cmp #60
+    cmp #FPS
     bcc .out
     lda #0
     sta rfc

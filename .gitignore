@@ -6,3 +6,4 @@ shots/
 .stella_pid
 __pycache__/
 tmp/
+release/

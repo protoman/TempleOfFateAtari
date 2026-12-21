@@ -21,8 +21,10 @@ MC_MAXX     = 152
 CART_T      = 150           ; the cart's top line in the track, and its height
 CART_H      = 12
 SHOT_H      = 6
-COL_FOE     = $44           ; the enemies, the zig-zagger and the one that waits
-COL_LURK    = $CA
+    PCOL $44
+COL_FOE     = PCV           ; the enemies, the zig-zagger and the one that waits
+    PCOL $CA
+COL_LURK    = PCV
 EXADJ       = 24            ; mE and the lanes hold an enemy's x minus this (what the divide loop of its line 1 wants: never 0)
 LURK_ROW    = 9             ; a lurker starts to zig-zag when its row gets this far down
 
@@ -209,9 +211,11 @@ MtSetup subroutine
     sta RESMP1
     lda #1
     sta CTRLPF
-    lda #$2C
+    PCOL $2C
+    lda #PCV
     sta COLUP0
-    lda #$44
+    PCOL $44
+    lda #PCV
     sta COLUP1
     lda mx
     ldx #0
@@ -385,9 +389,11 @@ MtPicture subroutine
     lsr
     tay
     jsr RvStatus
-    lda #$F2                ; brown walls, a dark floor
+    PCOL $F2
+    lda #PCV                ; brown walls, a dark floor
     sta COLUPF
-    lda #$02
+    PCOL $02
+    lda #PCV
     sta COLUBK
     lda mPF0                ; the playfield of the first row
     sta PF0
@@ -734,7 +740,7 @@ MtLogic subroutine
 .time
     inc mfc
     lda mfc
-    cmp #60
+    cmp #FPS
     bcc .out
     lda #0
     sta mfc

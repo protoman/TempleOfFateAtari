@@ -94,3 +94,25 @@ FarIdx SET FarIdx + 1
         ldx #Far_{2}        ; Result flags are kept (carry). The bank is named again in FARLIST (data.asm)
         jsr FarGo
     ENDM
+
+; ---- the TV standard: TV = 0 NTSC (262 lines, 60 Hz), 1 PAL (312 lines, 50 Hz), 2 PAL60 (262 lines, 60 Hz, PAL colours).
+; PCOL c: PCV = the NTSC colour c as the PAL chip shows it (same luminance, the PAL hue that looks most like it).
+; (a nibble per NTSC hue, hue 0 in the lowest one)
+PALHUE0 = $4420         ; NTSC hues 0-3 -> PAL: grey 0, yellow 2, orange 4, red-orange 4
+PALHUE1 = $AA86         ; 4-7: red 6, purple 8, violet A, blue-violet A
+PALHUE2 = $79BC         ; 8-B: blue C, light blue B, cyan 9, green-cyan 7
+PALHUE3 = $4235         ; C-F: green 5, yellow-green 3, olive 2, orange-brown 4
+    MAC PCOL
+    IF TV == 0
+PCV SET {1}
+    ELSE
+.h  SET ({1}>>4)
+.g  SET .h>>2
+.w  SET (PALHUE0*(.g==0))|(PALHUE1*(.g==1))|(PALHUE2*(.g==2))|(PALHUE3*(.g==3))
+PCV SET (((.w>>((.h&3)*4))&15)<<4)|({1}&15)
+    ENDIF
+    ENDM
+    MAC COLB                ; .byte of the colour {1}
+    PCOL {1}
+    .byte PCV
+    ENDM

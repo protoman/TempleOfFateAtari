@@ -49,15 +49,19 @@ EnFrame subroutine          ; one whole frame: the sync, the vertical blank, 192
     sta NUSIZ0              ; the hero twice as wide, the castle four times
     lda #7
     sta NUSIZ1
-    lda #$92
+    PCOL $92
+    lda #PCV
     sta COLUP0
-    lda #$64                ; the castle's colour, and the sun's once it is up
+    PCOL $64
+    lda #PCV                ; the castle's colour, and the sun's once it is up
     ldx esun
     beq .col
-    lda #$1E
+    PCOL $1E
+    lda #PCV
 .col
     sta COLUP1
-    lda #$0C
+    PCOL $0C
+    lda #PCV
     sta COLUPF
     lda #>EnSky             ; the sky: dusk, and from the first of the sun the dawn (the two are in one page)
     sta iptr+1
@@ -142,7 +146,7 @@ EnFrame subroutine          ; one whole frame: the sync, the vertical blank, 192
     sta GRP1
     sta PF1
     sta PF2
-    lda #RV_T_OVER
+    lda #RV_T_OVER+PAL_FIX
     sta TIM64T
     ldx esun                ; the tune while the sun rises: a note for two of its steps (EnLogic made voice 0 a pure tone), the last
     beq .quiet              ; one held to the end; when it is up, silence. (Before the sun, voice 0 is the crumbling's rumble)
@@ -164,8 +168,32 @@ EnCastle:   .byte $10, $10, $38, $38, $28, $7C, $6C, $6C, $7E, $7E, $FE, $FE, $F
 ; the hero from behind: head, shoulders, back, legs
 EnHero:     .byte $18, $3C, $18, $7E, $7E, $7E, $3C, $3C, $3C, $24, $24, $66
 ; the sky from the top (16 lines each) to the horizon, the mountains over it, the plain
-EnSky:      .byte $82, $84, $84, $86, $86, $88, $8A, $8C, $8A, $C6, $C6, $C6
-EnDawn:     .byte $62, $64, $44, $44, $46, $46, $26, $28, $28, $C6, $C6, $C6
+EnSky:
+    COLB $82
+    COLB $84
+    COLB $84
+    COLB $86
+    COLB $86
+    COLB $88
+    COLB $8A
+    COLB $8C
+    COLB $8A
+    COLB $C6
+    COLB $C6
+    COLB $C6
+EnDawn:
+    COLB $62
+    COLB $64
+    COLB $44
+    COLB $44
+    COLB $46
+    COLB $46
+    COLB $26
+    COLB $28
+    COLB $28
+    COLB $C6
+    COLB $C6
+    COLB $C6
 EnTune:     .byte 19, 15, 17, 14, 15, 11, 14, 9, 11, 9     ; C major, the title's notes: a rising phrase
 EnPF1:      .byte 0, 0, 0, 0, 0, 0, 0, $10, $FF, 0, 0, 0
 EnPF2:      .byte 0, 0, 0, 0, 0, 0, 0, $42, $FF, 0, 0, 0

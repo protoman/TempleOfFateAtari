@@ -1,7 +1,7 @@
 # Temple of Fate 2600
 
 Sequel idea to *Raiders of the Lost Ark* for the Atari 2600: item based puzzles, one controller.
-32K ROM, F4 bankswitching, NTSC. Code is in the first banks, the maps and object data in the last ones:
+32K ROM, F4 bankswitching, NTSC (and PAL, PAL60: see Build). Code is in the first banks, the maps and object data in the last ones:
 
 | Bank | Contents |
 |---|---|
@@ -38,9 +38,17 @@ open gate to finish.
 
 ## Build
 
+The three builds are the same game: the picture is 192 lines in each. PAL has 25 more blank lines above it and 25 below
+(312 lines, 50 Hz: the "seconds" of the river and the mine cart count 50 frames), PAL60 keeps the NTSC timing with the PAL
+colours. Colours are written in NTSC and turned into PAL ones when assembling (`PCOL`/`COLB` in src/macros.inc: the same
+luminance, the PAL hue that looks most like it; the table is `PALHUE0-3`).
+
     make            # bin/temple.bin (needs dasm and python3)
+    make pal        # bin/temple_pal.bin (312 lines, 50 Hz) and bin/temple_pal60.bin (262 lines, 60 Hz), both in PAL colours
+    make run-pal    # stella -format PAL (the 50 Hz one: Stella finds it by itself); make run-pal60 needs -format PAL60
     make run        # stella -bs F4
-    make test       # headless tests, needs .venv with py65 and pillow
+    make test       # headless tests, needs .venv with py65 and pillow (tests/pal.py compares the three builds)
+    make test-pal60 # the whole suite on the PAL60 build
     tools/snap.sh out.png 8 "ram \$ce \$04"    # picture from real Stella
 
 `.venv`: `python3 -m venv .venv && .venv/bin/pip install py65 pillow`.

@@ -12,11 +12,16 @@ BR_STEP     = 28            ; frames for the pack to go a pixel: 64 pixels, abou
 BR_CUT      = 128           ; the ropes are cut when the high byte of what has been cut gets here
 BR_POWER    = 128           ; the most power; a press is 16, and one is lost a frame
 
-COL_SKY     = $84
-COL_WOOD    = $F4
-COL_ROCK    = $08
-COL_TIMER   = $44
-COL_POWER   = $1E
+    PCOL $84
+COL_SKY     = PCV
+    PCOL $F4
+COL_WOOD    = PCV
+    PCOL $08
+COL_ROCK    = PCV
+    PCOL $44
+COL_TIMER   = PCV
+    PCOL $1E
+COL_POWER   = PCV
 
 bpow        = fid           ; the power
 bcl         = fid+1         ; what has been cut of the ropes (16 bits, 128 * 256 cuts them)
@@ -66,6 +71,8 @@ LIFT_TOP    = 144           ; the hero's top line on the base (which starts at l
 LIFT_END    = 64
 LIFT_STEP   = 6             ; frames to a line up: 80 lines in 480 frames, the length of the tune
 LIFT_FLASH  = 120           ; frames the ark glows
-COL_LIFT    = $44
-COL_LIFT2   = $48
+    PCOL $44
+COL_LIFT    = PCV
+    PCOL $48
+COL_LIFT2   = PCV
 

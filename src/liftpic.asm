@@ -27,20 +27,25 @@ LiftFrame subroutine        ; one whole frame, the sync, the vertical blank, the
     sta NUSIZ1              ; the ark, 32 pixels wide
     lda #COL_PLAYER
     sta COLUP0
-    lda #$1E
+    PCOL $1E
+    lda #PCV
     sta COLUP1
-    lda #$00
+    PCOL $00
+    lda #PCV
     sta COLUBK
     lda lfl
     beq .calm
     and #4                  ; arrived: the ark glows
     beq .glow2
-    lda #$0E
+    PCOL $0E
+    lda #PCV
     sta COLUP1
-    lda #$14
+    PCOL $14
+    lda #PCV
     bne .bk
 .glow2
-    lda #$0A
+    PCOL $0A
+    lda #PCV
 .bk
     sta COLUBK
 .calm
@@ -86,7 +91,8 @@ LiftFrame subroutine        ; one whole frame, the sync, the vertical blank, the
     sta WSYNC               ; ---- the pedestal, 16 lines (the last is empty)
     lda #$F0
     sta PF2
-    lda #$26
+    PCOL $26
+    lda #PCV
     sta COLUPF
     ldx #14
 .ped
@@ -141,7 +147,8 @@ LiftFrame subroutine        ; one whole frame, the sync, the vertical blank, the
     sta GRP0
     lda #$FC
     sta PF2
-    lda #$9C
+    PCOL $9C
+    lda #PCV
     sta COLUPF
     ldx #15
 .b1
@@ -153,7 +160,8 @@ LiftFrame subroutine        ; one whole frame, the sync, the vertical blank, the
     sta PF1
     lda #$FF
     sta PF2
-    lda #$96
+    PCOL $96
+    lda #PCV
     sta COLUPF
     ldx #15
 .b2

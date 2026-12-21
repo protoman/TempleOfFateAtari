@@ -6,6 +6,7 @@ Not a general emulator: no collision registers, no audio, no delays beyond
 one CPU cycle on TIA writes. Verify anything delicate in Stella.
 """
 import colorsys
+import os
 import re
 from pathlib import Path
 
@@ -108,11 +109,13 @@ class Bus:
 
 
 class Emu:
-    def __init__(self, rom=ROOT / "bin/temple.bin", savekey=True, genesis=False, bank=7, swbcnt=0, startup_press=None):
+    def __init__(self, rom=None, savekey=True, genesis=False, bank=7, swbcnt=0, startup_press=None):
+        rom = rom or os.environ.get("TEMPLE_ROM") or ROOT / "bin/temple.bin"      # (TEMPLE_ROM=bin/temple_pal60.bin: the same tests on another build)
         self.rom = Path(rom).read_bytes()
         assert len(self.rom) == 32768
         self.sym = {}
-        for line in (ROOT / "bin/temple.sym").read_text().splitlines():
+        symfile = Path(rom).with_suffix(".sym")           # (the PAL builds have their own: bin/temple_pal.sym)
+        for line in (symfile if symfile.exists() else ROOT / "bin/temple.sym").read_text().splitlines():
             m = re.match(r"(\S+)\s+([0-9a-f]{4})\b", line)
             if m:
                 self.sym[m[1]] = int(m[2], 16)

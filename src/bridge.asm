@@ -30,7 +30,7 @@ BrFrame subroutine          ; one whole frame of the picture: the sync, the vert
     lda INTIM
     bne .vblank
     jsr BrPicture
-    lda #RV_T_OVER
+    lda #RV_T_OVER+PAL_FIX
     sta TIM64T
     rts
 
@@ -53,9 +53,11 @@ BrSetup subroutine          ; the vertical blank: what the picture needs, and th
     sta VDELP1
     lda #3                  ; the pack: three of them, 16 apart
     sta NUSIZ1
-    lda #$2C
+    PCOL $2C
+    lda #PCV
     sta COLUP0
-    lda #$44
+    PCOL $44
+    lda #PCV
     sta COLUP1
     lda #$FF
     ldx #COL_WOOD

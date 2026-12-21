@@ -420,7 +420,7 @@ with open(out / "dialog.inc", "w") as f:
         assert 1 <= len(d[2]) <= 3, d[0]
     for k in range(3):
         table(f"DlgL{k + 1}", [str(d[2][k] if k < len(d[2]) else 0) for d in dialogs])
-    table("DlgCol", [d[1] for d in dialogs])
+    f.write("DlgCol:\n    .byte 0\n" + "".join(f"    COLB {d[1]}\n" for d in dialogs))      # (colours: macros.inc turns them into PAL ones)
     table("DlgWait", [str((121, 132, 143)[len(d[2]) - 1]) for d in dialogs])    # where the text starts: centred
 # ---- the title screen (bank 1 reads these: the kernel's tables are in bank 0). Top line first, one zero line after the
 # last so the sprite register ends up empty. Items: 8 bytes each, id 0 = nothing.

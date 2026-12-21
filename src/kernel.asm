@@ -83,7 +83,8 @@ Line3
     lda curId               ; the markers are missile 1: they use player 1's colour. A row with no object leaves it
     bne .keepCol            ; alone; any other sets it back to the plane's colour so a guard above does not recolour them
     IF MAPSET == 1
-    lda #$1C                ; the forest: the snake's colour, as no row of it sets one
+    PCOL $1C
+    lda #PCV                ; the forest: the snake's colour, as no row of it sets one
     ELSE
     lda #COL_CABIN
     ENDIF
@@ -317,7 +318,8 @@ SnakeRow
     tax
     lda HeartCopies,x
     sta NUSIZ1
-    lda #$46
+    PCOL $46
+    lda #PCV
     sta COLUP1
     ldy tmp2
     ldx #5

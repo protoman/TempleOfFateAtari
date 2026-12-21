@@ -251,7 +251,9 @@ TX_CONTINUE = 11
 ;              (none) PW    SAVED
 ; INTIM value at which the text starts: 227 - lines*76/64, so the text sits where Blank put it
 MsgWait: .byte 0,     150,   143
-MsgCol: .byte 0,      $0E,   $C8
+MsgCol: .byte 0
+    COLB $0E
+    COLB $C8
 MsgL1:  .byte 0,      1,     4
 MsgL2:  .byte 0,      0,     0
 MsgL3:  .byte 0,      0,     0

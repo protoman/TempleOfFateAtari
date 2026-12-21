@@ -15,7 +15,6 @@ IntroScreen subroutine
     lda sel
     cmp #2                  ; the code was keyed in (LiftCode, in the frame's vblank): bank 0 shows the lift
     beq .leave
-    jsr IntroMenu
     inc frame
     lda frame
     cmp #30                 ; a moment before fire counts
@@ -62,6 +61,7 @@ IntroFrame subroutine       ; one whole 262 line frame
     jsr DFrameTop
     jsr IntroMusic
     jsr LiftCode            ; (the easter egg: lift.asm)
+    jsr IntroMenu           ; (these two here, in the vblank: after the last WSYNC of the overscan they made the menu's frame a line too long)
     jsr DPictureOn
     ldx #18
     jsr DBlank
@@ -116,10 +116,12 @@ SecondLabel:
 MenuColor subroutine        ; A = 0: this line is the selected one
     cmp #0
     bne .off
-    lda #$C8
+    PCOL $C8
+    lda #PCV
     jmp DTextColor
 .off
-    lda #$06
+    PCOL $06
+    lda #PCV
     jmp DTextColor
 
 ; ---- the ring. x positions (left edge of an 8 pixel sprite, centre 80): a circle is 1.6 times narrower than tall

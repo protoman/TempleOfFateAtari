@@ -62,7 +62,8 @@ VBlankWork subroutine
     lda frame
     and #4
     beq .solid
-    lda #$D0
+    PCOL $D0
+    lda #PCV
     sta COLUP0
 .solid
     lda face
@@ -350,57 +351,103 @@ PlayerHi:
 
 ; dark room, then lit by the torch
 ColPF:
-    .byte $04, $2A
+    COLB $04
+    COLB $2A
 ColBG:
-    .byte $00, $F2
+    COLB $00
+    COLB $F2
 
 ; colour of a floor object by id (index = id, plus $40 when LIT): items and the save point gold, all the people the
 ; same blue, so the one the bartender points out (gold) is the only one that stands out
 IdColor:
     .byte 0
-    .byte $C8                                           ; 1: the green beetle
+    COLB $C8  ; 1: the green beetle
     ds 7, COL_ITEM                                      ; 2-8: items
     IF MAPSET == 2
-    .byte COL_ITEM, $C6                                 ; 9 and 10: the key and a snake, on their plates
-    .byte $42, $C4, $84, $14, $1E, $F6, $0A, $0A        ; 11-14 the bells, 15 the idol, 16 the ladder, 17-18 a statue
+    .byte COL_ITEM
+    COLB $C6  ; 9 and 10: the key and a snake, on their plates
+    COLB $42
+    COLB $C4
+    COLB $84
+    COLB $14
+    COLB $1E
+    COLB $F6
+    COLB $0A
+    COLB $0A  ; 11-14 the bells, 15 the idol, 16 the ladder, 17-18 a statue
     ELSE
-    .byte $38, $8E                                      ; 9 bonfire, 10 a person's legs
-    .byte $8E, $8E, $8E, $8E, $8E, $8E, $0E, $C8        ; 11-18: people, guard, priest, mayor
+    COLB $38
+    COLB $8E  ; 9 bonfire, 10 a person's legs
+    COLB $8E
+    COLB $8E
+    COLB $8E
+    COLB $8E
+    COLB $8E
+    COLB $8E
+    COLB $0E
+    COLB $C8  ; 11-18: people, guard, priest, mayor
     ENDIF
     IF MAPSET == 2
-    .byte $28, $0C, $0A, COL_ITEM, COL_ITEM             ; 19: books, 20 a covered dish, 21 an empty plate, 22 the lit tile, 23 a clock
+    COLB $28
+    COLB $0C
+    COLB $0A
+    .byte COL_ITEM
+    .byte COL_ITEM  ; 19: books, 20 a covered dish, 21 an empty plate, 22 the lit tile, 23 a clock
     ELSE
-    .byte $0A, $0E, COL_ITEM, COL_ITEM, $00             ; 19-23: statue, ghost, the store's goods, the passage
+    COLB $0A
+    COLB $0E
+    .byte COL_ITEM
+    .byte COL_ITEM
+    COLB $00  ; 19-23: statue, ghost, the store's goods, the passage
     ENDIF
     IF MAPSET == 2
     ds 5, COL_ITEM                                      ; 24-28: clocks (the sun room's), one for each hour
     ELSE
-    .byte $0A, $0E, COL_ITEM, COL_ITEM, $00             ; 24-28: their lower halves
+    COLB $0A
+    COLB $0E
+    .byte COL_ITEM
+    .byte COL_ITEM
+    COLB $00  ; 24-28: their lower halves
     ENDIF
     IF MAPSET == 2
     .byte COL_ITEM                                      ; 29: the clock
     ELSE
-    .byte $04                                           ; 29: an empty slot (LIT: a stone is in it)
+    COLB $04  ; 29: an empty slot (LIT: a stone is in it)
     ENDIF
-    .byte $1C, $1C                                      ; 30-31: a snake
+    COLB $1C
+    COLB $1C  ; 30-31: a snake
     ds $40-32, 0
     IF MAPSET == 2
     ds 11, COL_ITEM                                     ; the same ids, LIT: a bell that is ringing
-    .byte $4A, $CC, $8C, $1E
+    COLB $4A
+    COLB $CC
+    COLB $8C
+    COLB $1E
     ds 4, COL_ITEM
     ELSE
     ds 19, COL_ITEM                                     ; the same ids, LIT
     ENDIF
     IF MAPSET == 2
-    .byte $0A, $02, COL_ITEM, $1E, $00                  ; (lit: id 22 is the sun room's tile)
+    COLB $0A
+    COLB $02
+    .byte COL_ITEM
+    COLB $1E
+    COLB $00  ; (lit: id 22 is the sun room's tile)
     ELSE
-    .byte $0A, $02, COL_ITEM, COL_ITEM, $00
+    COLB $0A
+    COLB $02
+    .byte COL_ITEM
+    .byte COL_ITEM
+    COLB $00
     ENDIF
-    .byte $0A, $02, COL_ITEM, COL_ITEM, $00
+    COLB $0A
+    COLB $02
+    .byte COL_ITEM
+    .byte COL_ITEM
+    COLB $00
     IF MAPSET == 2
-    .byte $06                                           ; (id 29 in the sun room at night: a dim clock)
+    COLB $06  ; (id 29 in the sun room at night: a dim clock)
     ELSE
-    .byte $0E
+    COLB $0E
     ENDIF
 
 HeartGfx:                   ; bottom line first

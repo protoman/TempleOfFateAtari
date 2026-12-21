@@ -9,6 +9,9 @@
 ; so those banks never call each other.
 ; ==============================================================================
     processor 6502
+    IFNCONST TV
+TV = 0                  ; NTSC; the Makefile builds the others with -DTV=1 (PAL) and -DTV=2 (PAL60)
+    ENDIF
     include "vcs.inc"
     include "../gen/room.inc"
     include "ram.inc"
@@ -22,9 +25,22 @@ BTN_DOWN    = $20
 BTN_LEFT    = $40
 BTN_RIGHT   = $80
 
-; ---- timer values for the blank areas (NTSC: 37 lines above the picture, 30 below)
-T_VBLANK    = 44
-T_OVER      = 36
+; ---- timer values for the blank areas (NTSC: 37 lines above the picture, 30 below). The picture is 192 lines in every
+; standard: PAL (312 lines, 50 Hz) has 25 more blank lines above it and 25 below, which are 30 more timer ticks of 64 cycles
+; each. FPS is the frames in a second: the "seconds" of the mine cart and of the river count them.
+    IF TV == 1
+PAL_EXTRA   = 30            ; (above the picture; below it one tick less, as the lines are not a whole number of ticks)
+PAL_EXTRA_O = 29
+PAL_FIX     = 1             ; (the bridge's and the ending's frames come out a line short with it)
+FPS         = 50
+    ELSE
+PAL_EXTRA   = 0
+PAL_EXTRA_O = 0
+PAL_FIX     = 0
+FPS         = 60
+    ENDIF
+T_VBLANK    = 44 + PAL_EXTRA
+T_OVER      = 36 + PAL_EXTRA_O
 
 HEART_X     = 100       ; the forest's HP, in the HUD
 BIAS        = 24        ; items are positioned from inside a line, 9 cycles (27 pixels) later than
@@ -36,15 +52,18 @@ PH          = 16        ; player height in lines (art/sprites.txt)
 MAX_INV     = 4
 REARM_X     = 24        ; a checkpoint or dropped item is live again this far (pixels) from it,
 REARM_Y     = 16        ; left/right and up/down
-GRACE_FRAMES = 60      ; RESET is ignored this long after boot
+GRACE_FRAMES = FPS     ; RESET is ignored this long after boot
 CURADJ      = 1         ; the ball strobe lands a pixel left of a player's: the cursor x is adjusted
 TX_TITLE1   = 5         ; string ids of the title screen (text.asm TxLo)
 TX_TITLE2   = 6
 TX_COPY1    = 7
 TX_COPY2    = 8
-COL_TITLE   = $1E
-COL_COPY    = $0A
-COL_RING    = $2C       ; the player and the items around him
+    PCOL $1E
+COL_TITLE   = PCV
+    PCOL $0A
+COL_COPY    = PCV
+    PCOL $2C
+COL_RING    = PCV       ; the player and the items around him
 SHOT_W      = $10       ; NUSIZ0 bits 4-5: the missile is 2 pixels wide
 SH_BOOM     = 1         ; shd: a boomerang (the whip's), comes back
 SH_BACK     = 2         ; shd: on its way back
@@ -57,13 +76,20 @@ SHOT_MAXY   = 154       ; y - 2 below this
 HUD_X       = 48        ; left edge of the first of the six HUD glyphs
 
 ; ---- colours (NTSC)
-COL_PLAYER  = $3E
-COL_ITEM    = $1E
-COL_HUD     = $1E
-COL_SEP     = $0C
-COL_SEL     = $0E       ; underline: idle
-COL_ARMED   = $1E       ; fire held, will use the item on release
-COL_CANCEL  = $42       ; fire held, but you changed the item: release does nothing
+    PCOL $3E
+COL_PLAYER  = PCV
+    PCOL $1E
+COL_ITEM    = PCV
+    PCOL $1E
+COL_HUD     = PCV
+    PCOL $0C
+COL_SEP     = PCV
+    PCOL $0E
+COL_SEL     = PCV       ; underline: idle
+    PCOL $1E
+COL_ARMED   = PCV       ; fire held, will use the item on release
+    PCOL $42
+COL_CANCEL  = PCV       ; fire held, but you changed the item: release does nothing
 
 ; ---- item ids
 ID_BEETLE      = 1
@@ -95,9 +121,12 @@ ID_BIGFLUTE_LO = 27
 ID_HOLE_LO  = 28
 ID_SNAKE    = 30        ; a room row with (part of) the snake in it
 ID_SLOT     = 29        ; a place for a stone at the temple door (one row)
-COL_FOREST  = $E2       ; the maze: olive brown ground
-COL_TREES   = $C6
-COL_CABIN   = $26       ; the plane's walls and seats, and its slot markers (the ball can only be the playfield's colour)
+    PCOL $E2
+COL_FOREST  = PCV       ; the maze: olive brown ground
+    PCOL $C6
+COL_TREES   = PCV
+    PCOL $26
+COL_CABIN   = PCV       ; the plane's walls and seats, and its slot markers (the ball can only be the playfield's colour)
 MK_LX       = 12        ; x of the left slot markers (missile 1) and of the right ones (the ball): a tile inside the walls
 MK_RX       = 140
 NPC_WRONG   = $40       ; in npcWho: the buzz is playing, GAME OVER follows

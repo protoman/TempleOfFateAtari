@@ -45,9 +45,9 @@ def village_key():
     return mem
 
 
-def continue_in(key, room, px=20, py=120):
-    """A console switched on with that key, the save moved to `room`, and CONTINUE pressed."""
-    e = Emu(savekey=True)
+def continue_in(key, room, px=20, py=120, rom=None):
+    """A console switched on with that key, the save moved to `room`, and CONTINUE pressed. `rom`: another build (the PAL ones)."""
+    e = Emu(savekey=True, **({"rom": rom} if rom else {}))
     mem = bytearray(key)
     mem[0x7E03:0x7E06] = bytes((room, px, py))
     x = 0xA5

@@ -206,6 +206,7 @@ farVec      = nIptr     ; dead outside the picture and the vblank
     BANK 3                  ; the river mini-game: its own kernel and frame loop
     include "river.asm"
     include "mine.asm"
+    include "liftpic.asm"
     echo "bank 3 ends at", .
     IF . > $FFE0
         ERR "bank 3 is full"
@@ -216,6 +217,7 @@ farVec      = nIptr     ; dead outside the picture and the vblank
     BANK 5                  ; the dialogs
     include "dialog.asm"
     include "intro.asm"
+    include "lift.asm"
     include "brlogic.asm"
     echo "bank 5 ends at", .
     IF . > $FFE0

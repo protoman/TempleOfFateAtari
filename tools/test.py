@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TESTS = ["rooms", "village", "forest", "snakes", "dinner", "temple", "dungeon", "insect", "mine", "bridge", "progress"]
+TESTS = ["rooms", "village", "forest", "snakes", "dinner", "temple", "dungeon", "insect", "mine", "bridge", "progress", "lift"]
 TIMEOUT = 2400
 
 

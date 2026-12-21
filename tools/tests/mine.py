@@ -265,6 +265,32 @@ for _ in range(600):
     if e.bank == 6: break
 check("... which takes you to the bridge, saved there, and it runs", v("room") == 36 and e.key.mem[0x7E03] == 36 and e.bank == 6, (v("room"), e.key.mem[0x7E03], e.bank))
 
+# ---- by the real ladder (not by CONTINUE): the ladder's slot must not stay in `talk`, or winning sends him back to the mine
+def by_the_ladder():
+    global e
+    m = at(8, low=4)                                    # the insect room solved, the ladder in combat room A
+    e = continue_in(m, A, 76, 100)
+    e.run(8)
+    poke("px", 30); poke("opx", 30); poke("py", 72); poke("opy", 72); e.run(8)
+    for py in range(96, 150, 2):                        # onto the ladder (x 100: fx + 24)
+        poke("px", 100); poke("opx", 100); poke("py", py); poke("opy", py)
+        for _ in range(6):
+            e.frame()
+            if v("room") == MINE: return True
+    return False
+
+
+check("the ladder in combat room A leads to the mine cart", by_the_ladder(), v("room"))
+check("... and leaves nothing in `talk`", v("talk") == 0, v("talk"))
+e.run(160)
+poke("msec", 89); poke("mfc", 58)
+seen = []
+for i in range(700):
+    e.frame(*(("fire",) if i > 100 and i % 40 in (0, 1) else ()))
+    if (v("room"), e.bank) not in seen: seen.append((v("room"), e.bank))
+    if e.bank == 6: break
+check("winning it by the ladder goes on to the bridge, not back to the mine", e.bank == 6 and v("room") == 36 and e.key.mem[0x7E03] == 36, (seen, e.key.mem[0x7E03]))
+
 # ---- RESET leaves it
 start(); e.run(70)
 for _ in range(5): e.frame("reset")

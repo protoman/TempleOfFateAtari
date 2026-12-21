@@ -48,3 +48,24 @@ esun        = fr0+6         ; 0 = the castle's time; then the sun's steps (a ste
 EN_SUNEND   = 19            ; the steps (+1) until it is up and has stayed a moment: 8 rows come in, 7 more up, 3 of stillness
 EN_CALM     = 60            ; frames of calm before it starts to crumble; it goes on for 3 * 256
 EN_BASE     = $FE80         ; where the ending is in bank 4: EnInit, EnFrame, EnLogic as three JMPs
+
+; the lift, the easter egg on the title screen (lift.asm in bank 5, liftpic.asm in bank 3, the driver in bank 0): it uses the
+; room's RAM, which nobody has on the title screen
+lhy         = fid           ; the top line of the hero
+lsub        = fid+1         ; frames to his next line up
+lfl         = fid+2         ; 0 while he rises, then the frames the ark has glowed
+lnote       = fid+3         ; the melody note that is playing ($FF = a rest)
+ltun        = fid+4         ; where it is in LiftTune
+lwait       = fid+5         ; frames left in the note
+lcnt        = fid+6         ; frames shown (for the blinking)
+lseq        = fid+7         ; how much of the code has been pressed
+lheld       = fid+8         ; the directions held in the last frame
+lcol        = fid+9         ; the lift's colour in this frame
+
+LIFT_TOP    = 144           ; the hero's top line on the base (which starts at line 160), and at the ark
+LIFT_END    = 64
+LIFT_STEP   = 6             ; frames to a line up: 80 lines in 480 frames, the length of the tune
+LIFT_FLASH  = 120           ; frames the ark glows
+COL_LIFT    = $44
+COL_LIFT2   = $48
+

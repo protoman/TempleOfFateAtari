@@ -32,6 +32,8 @@ SfxLen:
         FARROW 4, EnFrame
         FARROW DIALOG_BANK, EnLogic
         FARROW 3, River
+        FARROW 3, LiftFrame
+        FARROW DIALOG_BANK, LiftLogic
         FARROW 2, SelPrev
         FARROW 2, SelNext
         FARROW 2, DropItem

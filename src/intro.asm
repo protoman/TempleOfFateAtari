@@ -12,6 +12,9 @@
 IntroScreen subroutine
 .loop
     jsr IntroFrame
+    lda sel
+    cmp #2                  ; the code was keyed in (LiftCode, in the frame's vblank): bank 0 shows the lift
+    beq .leave
     jsr IntroMenu
     inc frame
     lda frame
@@ -58,6 +61,7 @@ IntroMenu subroutine        ; up and down (sel): NEW GAME / CONTINUE, without a 
 IntroFrame subroutine       ; one whole 262 line frame
     jsr DFrameTop
     jsr IntroMusic
+    jsr LiftCode            ; (the easter egg: lift.asm)
     jsr DPictureOn
     ldx #18
     jsr DBlank

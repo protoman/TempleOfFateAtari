@@ -33,6 +33,12 @@ ColdStart subroutine
     sta gate
 .title
     FAR DIALOG_BANK, IntroScreen      ; the title, until fire, then its menu: sel = 0 new game / start, 1 continue / password
+    lda sel
+    cmp #2
+    bne .chosen
+    jsr LiftScene           ; the code was keyed in: the easter egg, and the title again
+    jmp .title
+.chosen
     lda noKey
     beq .haveKey
     lda sel
@@ -242,6 +248,40 @@ OverscanTimed               ; (the display has started the timer itself)
     jsr NpcFinish
 .next
     jmp MainLoop
+
+LiftScene subroutine        ; the easter egg: a lift raises the hero to the ark (bank 3 draws it, bank 5 has the climb and the march)
+    lda #LIFT_TOP
+    sta lhy
+    lda #LIFT_STEP
+    sta lsub
+    lda #0
+    sta lfl
+    sta lnote
+    sta ltun
+    sta lwait
+    sta lcnt
+    sta sel
+    lda #4
+    sta AUDC0
+    lda #12
+    sta AUDC1
+.frame
+    FAR 3, LiftFrame
+    FAR DIALOG_BANK, LiftLogic
+.over
+    lda INTIM
+    bne .over
+    sta WSYNC
+    bit INPT4
+    bpl .leave              ; fire: back to the title at once
+    lda lfl
+    cmp #LIFT_FLASH
+    bcc .frame
+.leave
+    lda #0
+    sta AUDV0
+    sta AUDV1
+    rts
 
 MineRoom subroutine         ; the mine cart: the same, and winning it is the end
     FAR 3, MineCart
@@ -1582,7 +1622,9 @@ NpcTalk subroutine          ; `talk` = the id of what was touched, and its slot 
     sta room
     lda #1
     sta saveStep
-    jmp EnterAt
+    lda #0
+    sta talk                ; (the ladder's slot would stay in it, and the bridge would send him back to the mine: any room from the
+    jmp EnterAt             ; dungeon on is this ladder)
 .notDungeon
     lda room
     cmp #ROOM_FOREST5

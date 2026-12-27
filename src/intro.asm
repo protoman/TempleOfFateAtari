@@ -136,15 +136,17 @@ GAP_A       = 5         ; blank lines between the bands
 GAP_B       = 5
 GAP_C       = 2
 
-ITEM_N  = 5             ; the item ids of the ring (1 key, 2 whip, 3 torch, 4 revolver, 5 save point), 0 = empty
-ITEM_NE = 0
-ITEM_E  = 1
-ITEM_SE = 0
+ITEM_N  = 7             ; the item ids of the ring (1 beetle, 2 whip, 3 camera, 4 revolver, 5 coin, 6 flute,
+ITEM_NE = 1             ; 7 shovel, 8 compass), 0 = empty
+ITEM_E  = 2
+ITEM_SE = 3
 ITEM_S  = 4
-ITEM_SW = 0
-ITEM_W  = 2
-ITEM_NW = 0
+ITEM_SW = 5
+ITEM_W  = 6
+ITEM_NW = 8
 IT = IntroItems         ; (8 bytes a glyph; the first is empty)
+
+    include "../gen/intro.inc"  ; here because it falls inside one page (see the check below)
 
 ; The ring, a band at a time: x of player 0 and of player 1 (0 = where it is), what each draws (the low byte of the
 ; address of its picture: they are all in one page), the lines of the band, the blank lines after it. Player 1 is
@@ -159,7 +161,7 @@ RingTab:
     .byte RX_NW, RX_NE, <(IT+8*ITEM_SW), <(IT+8*ITEM_SE), 7, GAP_C
     .byte RX_C,  0,     <(IT+8*ITEM_S),  <IT, 7, 0                                      ; S
 RING_END = . - RingTab
-    IF >IntroPlayer != >(IntroItems+8*6)
+    IF >IntroPlayer != >(IntroItems+8*9-1)
         ERR "the title's pictures must all be in one page"
     ENDIF
 
@@ -295,8 +297,6 @@ IntroTune:
     .byte 11,29, 9,$FF,  9,19,  9,$FF,  11,29, 14,$FF, $FF,19, 19,$FF
     .byte 17,26, 15,$FF, 14,26, 14,$FF, 14,19, 14,$FF, $FF,19, $FF,$FF
     .byte 19,19                     ; (the first entry again: the gap test looks one entry ahead)
-
-    include "../gen/intro.inc"
 
 IDrawLine subroutine        ; DrawLine of text.asm, with the title's own strings
     tax

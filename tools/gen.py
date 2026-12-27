@@ -434,7 +434,7 @@ with open(out / "intro.inc", "w") as f:
     for l in [blank] * 4 + groups["stand"] + [blank] * 5:    # the ring draws 25 lines: the player sits in their middle
         f.write(byte(l) + "\n")
     f.write("IntroItems:\n    ds 8, 0\n")
-    for n in items[:4] + ["checkpoint"]:              # the ring shows the save point, not the coin
+    for n in items:                                   # the ring: all 8 items, in id order
         f.write(f"; {n}\n")
         for l in groups[n]:
             f.write(byte(l) + "\n")
